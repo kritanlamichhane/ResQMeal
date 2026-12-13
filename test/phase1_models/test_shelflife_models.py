@@ -1,4 +1,4 @@
-"""Tests for ShelfLife database models (InventoryBatch, FlashSpecial, RescueEscalation)."""
+"""Unit tests for Phase 1: ShelfLife SQLAlchemy models (InventoryBatch, FlashSpecial, RescueEscalation)."""
 
 from datetime import datetime, timedelta, timezone
 from uuid import uuid4

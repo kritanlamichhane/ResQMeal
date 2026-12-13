@@ -1,4 +1,4 @@
-"""Unit tests for ShelfLife synthetic data generation, feature engineering, and ML forecasting."""
+"""Unit tests for Phase 1: ShelfLife synthetic data, features, and XGBoost ML forecasting."""
 
 from pathlib import Path
 from ai_engine.data.synthetic_generator import generate_spoilage_dataset
@@ -47,7 +47,7 @@ def test_train_and_predict_tiers(tmp_path: Path):
     assert tier2.risk_level == "CRITICAL"
     assert 0.0 <= tier2.spoilage_risk_score <= 1.0
 
-    # Tier 1: Preventive 48h window with high remaining stock & rainy weather
+    # Tier 1: Preventive 48h window with high remaining stock & stormy weather
     tier1 = predictor.predict(
         BatchForecastInput(
             batch_id=2,
