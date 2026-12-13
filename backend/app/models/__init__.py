@@ -8,6 +8,9 @@ from app.models.notification import Notification, NotificationType
 from app.models.review import Review
 from app.models.surplus_history import SurplusHistory
 from app.models.impact_log import ImpactLog
+from app.models.inventory_batch import InventoryBatch, LifecycleStage
+from app.models.flash_special import FlashSpecial, FlashSpecialStatus
+from app.models.rescue_escalation import RescueEscalation, EscalationTrigger, EscalationStatus
 
 __all__ = [
     "Base",
@@ -25,5 +28,12 @@ __all__ = [
     "NotificationType",
     "Review",
     "SurplusHistory",
-    "ImpactLog"
+    "ImpactLog",
+    "InventoryBatch",
+    "LifecycleStage",
+    "FlashSpecial",
+    "FlashSpecialStatus",
+    "RescueEscalation",
+    "EscalationTrigger",
+    "EscalationStatus",
 ]

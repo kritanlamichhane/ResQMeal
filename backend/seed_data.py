@@ -9,6 +9,7 @@ from app.models.surplus_history import SurplusHistory
 from app.models.reservation import Reservation, ReservationStatus
 from app.models.impact_log import ImpactLog
 from app.models.notification import Notification, NotificationType
+from app.models.inventory_batch import InventoryBatch, LifecycleStage
 
 def seed_database():
     db = SessionLocal()
@@ -607,6 +608,122 @@ def seed_database():
                 weather_condition="Clear" if i % 4 != 0 else "Rain"
             ))
         db.add_all(histories)
+        db.commit()
+
+    # 8. Seed ShelfLife InventoryBatches for demo providers if missing
+    if db.query(InventoryBatch).count() == 0:
+        print("Seeding ShelfLife inventory batches for demo providers...")
+        batches = [
+            InventoryBatch(
+                provider_id=p1.id,
+                item_name="Artisan Butter Croissants",
+                sku_code="BAK-CRO-01",
+                category=FoodCategory.BAKERY,
+                quantity_initial=40,
+                quantity_remaining=28,
+                unit="pieces",
+                unit_cost=45.0,
+                retail_price=140.0,
+                prepared_at=now - timedelta(hours=6),
+                expires_at=now + timedelta(hours=38),
+                storage_temp_c=18.0,
+                allergens=["gluten", "dairy", "eggs"],
+                spoilage_risk_score=0.0,
+                predicted_unsold_units=0,
+                lifecycle_stage=LifecycleStage.HEALTHY,
+            ),
+            InventoryBatch(
+                provider_id=p1.id,
+                item_name="Sourdough Country Loaves",
+                sku_code="BAK-SOU-02",
+                category=FoodCategory.BAKERY,
+                quantity_initial=24,
+                quantity_remaining=18,
+                unit="loaves",
+                unit_cost=60.0,
+                retail_price=220.0,
+                prepared_at=now - timedelta(hours=12),
+                expires_at=now + timedelta(hours=9),
+                storage_temp_c=20.0,
+                allergens=["gluten"],
+                spoilage_risk_score=0.0,
+                predicted_unsold_units=0,
+                lifecycle_stage=LifecycleStage.HEALTHY,
+            ),
+            InventoryBatch(
+                provider_id=p2.id,
+                item_name="Slow-Cooked Paneer Tikka Masala",
+                sku_code="MEA-PAN-01",
+                category=FoodCategory.MEALS,
+                quantity_initial=35,
+                quantity_remaining=22,
+                unit="portions",
+                unit_cost=95.0,
+                retail_price=280.0,
+                prepared_at=now - timedelta(hours=4),
+                expires_at=now + timedelta(hours=34),
+                storage_temp_c=3.5,
+                allergens=["dairy"],
+                spoilage_risk_score=0.0,
+                predicted_unsold_units=0,
+                lifecycle_stage=LifecycleStage.HEALTHY,
+            ),
+            InventoryBatch(
+                provider_id=p2.id,
+                item_name="Hyderabadi Veg Dum Biryani",
+                sku_code="MEA-BIR-02",
+                category=FoodCategory.MEALS,
+                quantity_initial=30,
+                quantity_remaining=14,
+                unit="portions",
+                unit_cost=85.0,
+                retail_price=260.0,
+                prepared_at=now - timedelta(hours=5),
+                expires_at=now + timedelta(hours=8),
+                storage_temp_c=4.0,
+                allergens=["dairy", "nuts"],
+                spoilage_risk_score=0.0,
+                predicted_unsold_units=0,
+                lifecycle_stage=LifecycleStage.HEALTHY,
+            ),
+            InventoryBatch(
+                provider_id=p3.id,
+                item_name="Organic Baby Spinach & Herb Mix",
+                sku_code="PRO-SPI-01",
+                category=FoodCategory.PRODUCE,
+                quantity_initial=50,
+                quantity_remaining=36,
+                unit="packs",
+                unit_cost=30.0,
+                retail_price=95.0,
+                prepared_at=now - timedelta(hours=18),
+                expires_at=now + timedelta(hours=42),
+                storage_temp_c=3.0,
+                allergens=[],
+                spoilage_risk_score=0.0,
+                predicted_unsold_units=0,
+                lifecycle_stage=LifecycleStage.HEALTHY,
+            ),
+            InventoryBatch(
+                provider_id=p3.id,
+                item_name="Farmhouse Greek Yogurt Cups",
+                sku_code="DAI-YOG-01",
+                category=FoodCategory.DAIRY,
+                quantity_initial=40,
+                quantity_remaining=12,
+                unit="cups",
+                unit_cost=35.0,
+                retail_price=110.0,
+                prepared_at=now - timedelta(hours=24),
+                expires_at=now + timedelta(hours=96),
+                storage_temp_c=2.5,
+                allergens=["dairy"],
+                spoilage_risk_score=0.0,
+                predicted_unsold_units=0,
+                lifecycle_stage=LifecycleStage.HEALTHY,
+            ),
+        ]
+        db.add_all(batches)
         db.commit()
 
     db.close()

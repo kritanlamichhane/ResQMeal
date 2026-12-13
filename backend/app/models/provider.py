@@ -23,3 +23,4 @@ class Provider(Base):
     user = relationship("User", back_populates="provider_profile")
     listings = relationship("FoodListing", back_populates="provider", cascade="all, delete-orphan")
     surplus_history = relationship("SurplusHistory", back_populates="provider", cascade="all, delete-orphan")
+    inventory_batches = relationship("InventoryBatch", back_populates="provider", cascade="all, delete-orphan")

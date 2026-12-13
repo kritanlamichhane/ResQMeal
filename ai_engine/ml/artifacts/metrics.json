@@ -1,0 +1,10 @@
+{
+  "model_backend": "xgboost",
+  "risk_roc_auc": 0.9951,
+  "risk_brier_score": 0.025,
+  "unsold_mae": 0.78,
+  "unsold_rmse": 1.82,
+  "unsold_r2": 0.9833,
+  "sample_count": 2500,
+  "trained_at": "2026-12-13T06:20:50.224213Z"
+}
