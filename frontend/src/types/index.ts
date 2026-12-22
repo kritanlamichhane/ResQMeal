@@ -125,3 +125,115 @@ export interface NGOMatchItem {
   match_score: number;
   score_breakdown: Record<string, number>;
 }
+
+// --- ShelfLife AI Engine Types ---
+export type LifecycleStage =
+  | 'HEALTHY'
+  | 'AT_RISK_48H'
+  | 'FLASH_SPECIAL'
+  | 'RESCUE_ESCALATED'
+  | 'CLEARED'
+  | 'EXPIRED';
+
+export type FlashSpecialStatus =
+  | 'DRAFT'
+  | 'APPROVED'
+  | 'ACTIVE'
+  | 'SOLD_OUT'
+  | 'ESCALATED'
+  | 'EXPIRED';
+
+export type EscalationStatus =
+  | 'PENDING_REVIEW'
+  | 'LISTED_ON_RESQMEAL'
+  | 'CLAIMED_BY_NGO'
+  | 'REJECTED_SAFETY';
+
+export interface InventoryBatch {
+  id: number;
+  provider_id: number;
+  item_name: string;
+  sku_code?: string;
+  category: FoodCategory;
+  quantity_initial: number;
+  quantity_remaining: number;
+  unit: string;
+  unit_cost: number;
+  retail_price: number;
+  prepared_at: string;
+  expires_at: string;
+  storage_temp_c: number;
+  allergens: string[];
+  spoilage_risk_score: number;
+  predicted_unsold_units: number;
+  lifecycle_stage: LifecycleStage;
+  last_forecast_at?: string;
+  created_at: string;
+}
+
+export interface FlashSpecial {
+  id: number;
+  batch_id: number;
+  provider_id: number;
+  listing_id?: number;
+  special_title: string;
+  promotional_copy: string;
+  suggested_recipe_note?: string;
+  allergen_warnings: string[];
+  original_price: number;
+  dynamic_price: number;
+  discount_percentage: number;
+  target_quantity: number;
+  units_sold: number;
+  status: FlashSpecialStatus;
+  valid_until: string;
+  created_at: string;
+}
+
+export interface RescueEscalation {
+  id: number;
+  batch_id: number;
+  flash_special_id?: number;
+  food_listing_id?: number;
+  safety_check_passed: boolean;
+  safety_rag_citations: string[];
+  safety_notes?: string;
+  escalated_quantity: number;
+  trigger_reason: string;
+  status: EscalationStatus;
+  created_at: string;
+}
+
+export interface ForecastBatchResult {
+  batch_id: number;
+  item_name: string;
+  spoilage_risk_score: number;
+  predicted_unsold_units: number;
+  triage_tier: string;
+  triage_reason: string;
+  top_risk_factors: string[];
+  flash_special_id?: number;
+  rescue_escalation_id?: number;
+}
+
+export interface ForecastRunResponse {
+  processed_count: number;
+  tier1_flagged_count: number;
+  tier2_escalated_count: number;
+  results: ForecastBatchResult[];
+}
+
+export interface LifecycleKPIs {
+  revenue_saved: number;
+  meals_rescued: number;
+  at_risk_batches: number;
+  active_flash_specials: number;
+  rescue_escalations_active: number;
+}
+
+export interface LifecyclePipelineSummary {
+  kpis: LifecycleKPIs;
+  batches: InventoryBatch[];
+  flash_specials: FlashSpecial[];
+  rescue_escalations: RescueEscalation[];
+}

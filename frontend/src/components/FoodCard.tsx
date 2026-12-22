@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { FoodListing } from '@/types';
-import { Clock, MapPin, Star, ArrowUpRight } from 'lucide-react';
+import { Clock, MapPin, Star, ArrowUpRight, Zap } from 'lucide-react';
 
 interface FoodCardProps {
   listing: FoodListing;
@@ -11,6 +11,11 @@ interface FoodCardProps {
 
 export function FoodCard({ listing, onReserve }: FoodCardProps) {
   const isDonation = listing.listing_type === 'DONATION' || listing.surplus_price === 0;
+  const isFlashSpecial = !isDonation && listing.title.startsWith('Flash Special:');
+  const hoursUntilExpiry = Math.max(
+    0,
+    Math.round(((new Date(listing.expiry_time).getTime() - Date.now()) / 3600000) * 10) / 10
+  );
   const discountPct = isDonation 
     ? 100 
     : Math.round(((listing.original_price - listing.surplus_price) / listing.original_price) * 100);
@@ -44,6 +49,13 @@ export function FoodCard({ listing, onReserve }: FoodCardProps) {
           ) : (
             <span className="px-2.5 py-1 bg-[#06C167] text-black text-xs font-black rounded-md shadow-sm tracking-tight">
               {discountPct}% OFF
+            </span>
+          )}
+
+          {isFlashSpecial && (
+            <span className="px-2 py-0.5 bg-black text-white text-[10px] font-black rounded-md flex items-center gap-1 shadow-sm">
+              <Zap className="w-3 h-3 text-[#06C167]" />
+              Flash • {hoursUntilExpiry}h left
             </span>
           )}
 

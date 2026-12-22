@@ -233,6 +233,14 @@ export function Navbar() {
                 >
                   AI Predictor
                 </Link>
+                <Link 
+                  href="/provider/shelflife" 
+                  className={`px-3.5 py-1.5 rounded-full text-sm font-semibold flex items-center gap-1.5 transition-all ${
+                    pathname === '/provider/shelflife' ? 'bg-white text-black' : 'text-[#06C167] hover:text-white hover:bg-neutral-900'
+                  }`}
+                >
+                  <Sparkles className="w-4 h-4" /> ShelfLife AI
+                </Link>
               </>
             )}
 

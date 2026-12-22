@@ -3,18 +3,20 @@
 import React, { useState, useEffect } from 'react';
 import { api } from '@/lib/api';
 import { NGOMatchItem } from '@/types';
-import { HeartHandshake, MapPin, Clock, CheckCircle2, RefreshCw } from 'lucide-react';
+import { HeartHandshake, MapPin, Clock, CheckCircle2, RefreshCw, ShieldCheck } from 'lucide-react';
 
 export default function NGODashboard() {
   const [matches, setMatches] = useState<NGOMatchItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [claimStatus, setClaimStatus] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   const loadDonations = () => {
     setIsLoading(true);
+    setLoadError(null);
     api.matchDonations()
       .then((data) => setMatches(data || []))
-      .catch((err) => console.error(err))
+      .catch((err) => setLoadError(err.message || 'Unable to load donations.'))
       .finally(() => setIsLoading(false));
   };
 
@@ -49,6 +51,12 @@ export default function NGODashboard() {
           </p>
         </div>
       </div>
+
+      {loadError && (
+        <div className="p-4 mb-6 rounded-2xl bg-rose-50 text-rose-800 border border-rose-200 text-xs font-bold">
+          {loadError}
+        </div>
+      )}
 
       {claimStatus && (
         <div className="p-4 mb-6 rounded-2xl bg-[#E8F8EE] text-[#05944F] border border-[#06C167]/30 text-xs font-bold flex items-center justify-between">
@@ -91,13 +99,19 @@ export default function NGODashboard() {
               className="bg-white rounded-2xl border border-neutral-200 hover:border-black transition-all p-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-6 shadow-sm"
             >
               <div className="flex-1">
-                <div className="flex items-center gap-2.5 mb-2">
+                <div className="flex flex-wrap items-center gap-2 mb-2">
                   <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-black text-white">
                     Match: {item.match_score}/100
                   </span>
                   <span className="text-xs font-bold text-[#05944F] bg-[#E8F8EE] px-2.5 py-0.5 rounded-full">
                     100% Free
                   </span>
+                  {item.title.startsWith('[NGO Rescue]') && (
+                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-black bg-neutral-100 border border-neutral-200 px-2.5 py-0.5 rounded-full">
+                      <ShieldCheck className="w-3.5 h-3.5 text-[#05944F]" />
+                      FSSAI Safety Verified
+                    </span>
+                  )}
                 </div>
 
                 <h3 className="text-lg font-black text-black tracking-tight">

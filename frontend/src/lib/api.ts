@@ -17,12 +17,23 @@ class ApiClient {
       headers['Authorization'] = `Bearer ${token}`;
     }
 
-    const response = await fetch(`${API_BASE}${endpoint}`, {
-      ...options,
-      headers,
-    });
+    let response: Response;
+    try {
+      response = await fetch(`${API_BASE}${endpoint}`, {
+        ...options,
+        headers,
+      });
+    } catch (networkErr: any) {
+      throw new Error(
+        `Unable to connect to the ResQMeal backend (${API_BASE}). Please ensure the FastAPI server is running.`
+      );
+    }
 
     if (!response.ok) {
+      if (response.status === 401 && typeof window !== 'undefined') {
+        localStorage.removeItem('resqmeal_token');
+        localStorage.removeItem('resqmeal_refresh_token');
+      }
       let errorData;
       try {
         errorData = await response.json();
@@ -189,6 +200,47 @@ class ApiClient {
 
   getAdminUsers() {
     return this.request<any[]>('/admin/users');
+  }
+
+  // ShelfLife AI Engine
+  getShelfLifePipelineSummary() {
+    return this.request<any>('/shelflife/pipeline-summary');
+  }
+
+  createShelfLifeBatch(data: any) {
+    return this.request<any>('/shelflife/batches', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+
+  runShelfLifeForecast(data: {
+    batch_id?: number;
+    weather_condition: string;
+    is_holiday?: boolean;
+    auto_escalate_tier2?: boolean;
+  }) {
+    return this.request<any>('/shelflife/forecast', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+
+  approveFlashSpecial(
+    specialId: number,
+    data: { publish_to_marketplace?: boolean; custom_price?: number } = { publish_to_marketplace: true }
+  ) {
+    return this.request<any>(`/shelflife/specials/${specialId}/approve`, {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+
+  escalateToRescue(data: { batch_id: number; flash_special_id?: number; trigger_reason?: string }) {
+    return this.request<any>('/shelflife/escalate', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
   }
 }
 

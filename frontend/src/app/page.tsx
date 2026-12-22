@@ -9,7 +9,7 @@ import { FoodCard } from '@/components/FoodCard';
 import { ReservationModal } from '@/components/ReservationModal';
 import { 
   ArrowRight, ShieldCheck, Zap, Utensils, 
-  Leaf, HeartHandshake, Store, TrendingUp, Lock, MapPin, Search, ChevronDown, Check
+  Leaf, HeartHandshake, Store, TrendingUp, Lock, MapPin, Search, ChevronDown, Check, Sparkles, BrainCircuit
 } from 'lucide-react';
 import { BANGALORE_NEIGHBORHOODS, NeighborhoodLocation, resolveNeighborhood } from '@/lib/neighborhoods';
 
@@ -18,6 +18,7 @@ export default function HomePage() {
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   const [metrics, setMetrics] = useState<PlatformMetrics | null>(null);
+  const [backendOffline, setBackendOffline] = useState(false);
   const [featuredListings, setFeaturedListings] = useState<FoodListing[]>([]);
   const [selectedListing, setSelectedListing] = useState<FoodListing | null>(null);
   const [activeTab, setActiveTab] = useState<'consumer' | 'provider' | 'ngo'>('consumer');
@@ -42,7 +43,12 @@ export default function HomePage() {
   };
 
   useEffect(() => {
-    api.getPlatformMetrics().then(setMetrics).catch(() => {});
+    api.getPlatformMetrics()
+      .then((m) => {
+        setMetrics(m);
+        setBackendOffline(false);
+      })
+      .catch(() => setBackendOffline(true));
     loadListingsForCoords(selectedCoords.lat, selectedCoords.lng);
 
     const handleClickOutside = (event: MouseEvent) => {
@@ -72,6 +78,18 @@ export default function HomePage() {
 
   return (
     <div className="flex flex-col min-h-screen font-sans bg-white text-black">
+      {backendOffline && (
+        <div className="bg-neutral-900 text-neutral-200 text-xs font-semibold px-4 py-2 text-center border-b border-neutral-800 flex items-center justify-center gap-3">
+          <span>Backend API is currently offline — showing cached demo preview. Start FastAPI on port 8000 for live data.</span>
+          <button
+            type="button"
+            onClick={() => setBackendOffline(false)}
+            className="text-white underline font-bold"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
       
       {/* 1. Hero Section (Uber Website Style) */}
       <section className="relative bg-white pt-10 pb-20 border-b border-neutral-200">
@@ -81,33 +99,79 @@ export default function HomePage() {
             
             {/* Left Content Column */}
             <div className="lg:col-span-7">
-              
-              {/* Uber Role Switcher Tabs */}
-              <div className="inline-flex p-1.5 bg-neutral-100 rounded-full mb-8">
-                <button
-                  onClick={() => setActiveTab('consumer')}
-                  className={`px-5 py-2.5 rounded-full text-xs font-bold transition-all flex items-center gap-2 ${
-                    activeTab === 'consumer' ? 'bg-black text-white shadow-sm' : 'text-neutral-600 hover:text-black'
-                  }`}
-                >
-                  <Utensils className="w-3.5 h-3.5" /> Order Food
-                </button>
-                <button
-                  onClick={() => setActiveTab('provider')}
-                  className={`px-5 py-2.5 rounded-full text-xs font-bold transition-all flex items-center gap-2 ${
-                    activeTab === 'provider' ? 'bg-black text-white shadow-sm' : 'text-neutral-600 hover:text-black'
-                  }`}
-                >
-                  <Store className="w-3.5 h-3.5" /> For Kitchens
-                </button>
-                <button
-                  onClick={() => setActiveTab('ngo')}
-                  className={`px-5 py-2.5 rounded-full text-xs font-bold transition-all flex items-center gap-2 ${
-                    activeTab === 'ngo' ? 'bg-black text-white shadow-sm' : 'text-neutral-600 hover:text-black'
-                  }`}
-                >
-                  <HeartHandshake className="w-3.5 h-3.5 text-[#06C167]" /> For Relief NGOs
-                </button>
+              <p className="text-xs sm:text-sm font-semibold text-neutral-500 mb-4">
+                A unified food waste prevention and surplus rescue platform—helping kitchens sell at-risk inventory early and auto-donate unsold meals to local shelters.
+              </p>
+
+              {/* Interactive 3-Card Role Journey Selector */}
+              <div
+                role="tablist"
+                aria-label="Choose your ResQMeal role"
+                className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-8"
+              >
+                {[
+                  {
+                    id: 'consumer' as const,
+                    step: '01',
+                    title: 'Order Food',
+                    subtitle: 'Flash deals up to 70% off',
+                    icon: Utensils,
+                  },
+                  {
+                    id: 'provider' as const,
+                    step: '02',
+                    title: 'For Kitchens',
+                    subtitle: '48h AI spoilage radar',
+                    icon: Store,
+                  },
+                  {
+                    id: 'ngo' as const,
+                    step: '03',
+                    title: 'For Relief NGOs',
+                    subtitle: 'Verified free donations',
+                    icon: HeartHandshake,
+                  },
+                ].map((item) => {
+                  const Icon = item.icon;
+                  const isActive = activeTab === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      onClick={() => setActiveTab(item.id)}
+                      className={`group text-left p-3.5 rounded-2xl border transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black ${
+                        isActive
+                          ? 'bg-black text-white border-black shadow-md'
+                          : 'bg-neutral-50 text-black border-neutral-200 hover:border-black hover:bg-white'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between mb-2">
+                        <span
+                          className={`text-[10px] font-black tracking-widest uppercase ${
+                            isActive ? 'text-[#06C167]' : 'text-neutral-400'
+                          }`}
+                        >
+                          {item.step}
+                        </span>
+                        <Icon
+                          className={`w-4 h-4 ${
+                            isActive ? 'text-[#06C167]' : 'text-neutral-500 group-hover:text-black'
+                          }`}
+                        />
+                      </div>
+                      <div className="text-xs font-extrabold leading-tight">{item.title}</div>
+                      <div
+                        className={`text-[11px] font-medium mt-0.5 leading-snug ${
+                          isActive ? 'text-neutral-300' : 'text-neutral-500'
+                        }`}
+                      >
+                        {item.subtitle}
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
 
               {/* Dynamic Headline Based on Uber Tab */}
@@ -222,24 +286,24 @@ export default function HomePage() {
               {activeTab === 'provider' && (
                 <div className="animate-in fade-in duration-200">
                   <h1 className="text-4xl sm:text-6xl font-black tracking-tight text-black leading-[1.08] mb-6">
-                    Eliminate food waste.<br />
-                    Recover <span className="text-[#06C167]">lost revenue</span>.
+                    Predict spoilage.<br />
+                    Save <span className="text-[#06C167]">revenue &amp; meals</span>.
                   </h1>
                   <p className="text-base sm:text-lg text-neutral-600 max-w-xl font-medium leading-relaxed mb-8">
-                    List your kitchen&apos;s daily surplus in under 60 seconds with AI dynamic pricing and image metadata extraction.
+                    Catch at-risk inventory 48h early with XGBoost &amp; Flash Specials, then auto-escalate unsold batches to verified NGOs via Food-Safety RAG.
                   </p>
-                  <div className="flex gap-3">
+                  <div className="flex flex-wrap gap-3">
                     <Link
-                      href="/provider/create-listing"
+                      href="/provider/shelflife"
                       className="px-7 py-3.5 bg-black hover:bg-neutral-800 text-white font-extrabold rounded-2xl text-sm transition-all flex items-center gap-2 shadow-md"
                     >
-                      Add Kitchen Surplus <ArrowRight className="w-4 h-4" />
+                      <Sparkles className="w-4 h-4 text-[#06C167]" /> Open ShelfLife AI <ArrowRight className="w-4 h-4" />
                     </Link>
                     <Link
-                      href="/provider/ai-surplus"
+                      href="/provider/create-listing"
                       className="px-6 py-3.5 bg-neutral-100 hover:bg-neutral-200 text-black font-extrabold rounded-2xl text-sm transition-all flex items-center gap-2"
                     >
-                      Try AI Surplus Predictor
+                      + Add Surplus Listing
                     </Link>
                   </div>
                 </div>
@@ -279,15 +343,15 @@ export default function HomePage() {
                   className="w-full h-full object-cover opacity-90 hover:scale-105 transition-transform duration-700"
                 />
                 
-                {/* Floating Uber Style Tag */}
+                {/* Floating Two-Stage Lifecycle Tags */}
                 <div className="absolute top-6 left-6 bg-white/95 backdrop-blur-md px-4 py-2.5 rounded-2xl shadow-lg border border-neutral-200">
-                  <div className="text-[10px] uppercase font-black text-neutral-400 tracking-wider">Live Deal</div>
-                  <div className="text-sm font-extrabold text-black">Artisan Bakery Box • ₹90 <span className="line-through text-neutral-400 font-medium">₹220</span></div>
+                  <div className="text-[10px] uppercase font-black text-amber-600 tracking-wider">Phase 1 • 48h Preventive</div>
+                  <div className="text-sm font-extrabold text-black">Flash Special • ₹90 <span className="line-through text-neutral-400 font-medium">₹220</span></div>
                 </div>
 
                 <div className="absolute bottom-6 right-6 bg-black text-white px-4 py-2.5 rounded-2xl shadow-xl flex items-center gap-2">
                   <div className="w-2.5 h-2.5 rounded-full bg-[#06C167] animate-ping" />
-                  <span className="text-xs font-bold">12 portions left nearby</span>
+                  <span className="text-xs font-bold">Phase 2 • FSSAI-Verified NGO Rescue</span>
                 </div>
               </div>
             </div>
@@ -342,6 +406,77 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* 2.5 Two-Stage Food Lifecycle */}
+      <section className="py-16 bg-white border-b border-neutral-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+            <div>
+              <span className="text-xs font-black uppercase tracking-widest text-[#06C167]">
+                How It Works
+              </span>
+              <h2 className="text-3xl sm:text-4xl font-black text-black tracking-tight mt-1">
+                Prevent waste early. Rescue what remains.
+              </h2>
+            </div>
+            <p className="text-sm text-neutral-500 font-medium max-w-md">
+              Every batch moves from proactive merchant discounts to community food relief without manual guesswork.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="p-8 rounded-3xl bg-neutral-50 border border-neutral-200 hover:border-black transition-colors flex flex-col justify-between">
+              <div>
+                <div className="flex items-center justify-between mb-6">
+                  <div className="w-11 h-11 rounded-2xl bg-black text-white flex items-center justify-center">
+                    <Sparkles className="w-5 h-5 text-[#06C167]" />
+                  </div>
+                  <span className="text-xs font-bold text-neutral-500 uppercase tracking-wider">
+                    48h Before Expiry
+                  </span>
+                </div>
+                <h3 className="text-2xl font-black text-black mb-2">
+                  Sell Surplus Early
+                </h3>
+                <p className="text-sm text-neutral-600 font-medium leading-relaxed">
+                  Spot slow-moving inventory days ahead and launch dynamic Flash Specials with recipe ideas and allergen tags—recovering revenue before food ever nears spoilage.
+                </p>
+              </div>
+              <div className="mt-6 pt-4 border-t border-neutral-200/80 flex items-center justify-between text-xs font-bold">
+                <span className="text-neutral-500">ShelfLife Preventive Engine</span>
+                <Link href="/provider/shelflife" className="inline-flex items-center gap-1 text-black hover:underline">
+                  Open Spoilage Radar <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+              </div>
+            </div>
+
+            <div className="p-8 rounded-3xl bg-neutral-50 border border-neutral-200 hover:border-black transition-colors flex flex-col justify-between">
+              <div>
+                <div className="flex items-center justify-between mb-6">
+                  <div className="w-11 h-11 rounded-2xl bg-black text-white flex items-center justify-center">
+                    <HeartHandshake className="w-5 h-5 text-[#06C167]" />
+                  </div>
+                  <span className="text-xs font-bold text-neutral-500 uppercase tracking-wider">
+                    6–12h Before Expiry
+                  </span>
+                </div>
+                <h3 className="text-2xl font-black text-black mb-2">
+                  Auto-Rescue to Shelters
+                </h3>
+                <p className="text-sm text-neutral-600 font-medium leading-relaxed">
+                  Anything left unsold is checked against FSSAI cold-chain &amp; safety rules and matched automatically to nearby NGOs based on capacity and dietary needs.
+                </p>
+              </div>
+              <div className="mt-6 pt-4 border-t border-neutral-200/80 flex items-center justify-between text-xs font-bold">
+                <span className="text-neutral-500">ResQMeal Relief Network</span>
+                <Link href="/ngo/dashboard" className="inline-flex items-center gap-1 text-black hover:underline">
+                  NGO Relief Portal <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* 3. Featured Surplus Listings (Uber Eats Grid) */}
       <section className="py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -381,59 +516,6 @@ export default function HomePage() {
             >
               View All Listings
             </Link>
-          </div>
-
-        </div>
-      </section>
-
-      {/* 4. Technical Rigor & Concurrency Architecture Block (Uber Tech Style) */}
-      <section className="py-20 bg-black text-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          
-          <div className="max-w-3xl mb-16">
-            <span className="px-3 py-1 rounded-full bg-neutral-900 border border-neutral-800 text-[11px] font-bold text-[#06C167] uppercase tracking-wider">
-              Architecture & Scalability
-            </span>
-            <h2 className="text-3xl sm:text-5xl font-black tracking-tight text-white mt-4 mb-4">
-              Engineered with production rigor.
-            </h2>
-            <p className="text-sm sm:text-base text-neutral-400 leading-relaxed font-medium">
-              ResQMeal solves the food-waste crisis with high-concurrency database design, atomic transaction guarantees, and transparent machine learning.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            
-            <div className="p-8 rounded-3xl bg-neutral-900/90 border border-neutral-800">
-              <div className="w-12 h-12 rounded-2xl bg-white text-black flex items-center justify-center font-black mb-6">
-                <Lock className="w-6 h-6 stroke-[2.5]" />
-              </div>
-              <h3 className="text-xl font-extrabold text-white mb-2">Atomic Inventory Lock</h3>
-              <p className="text-xs text-neutral-400 leading-relaxed font-medium">
-                Uses conditional atomic SQL execution (<code className="text-[#06C167]">WHERE remaining_quantity &gt;= :qty</code>) with Redis mutexes. Even with 50 simultaneous requests against 10 units, inventory can never become negative.
-              </p>
-            </div>
-
-            <div className="p-8 rounded-3xl bg-neutral-900/90 border border-neutral-800">
-              <div className="w-12 h-12 rounded-2xl bg-white text-black flex items-center justify-center font-black mb-6">
-                <TrendingUp className="w-6 h-6 text-[#06C167] stroke-[2.5]" />
-              </div>
-              <h3 className="text-xl font-extrabold text-white mb-2">Scikit-Learn ML</h3>
-              <p className="text-xs text-neutral-400 leading-relaxed font-medium">
-                Random Forest regression trained on kitchen history, rainy weather footfall drops, and day-of-week variance with transparent MAE, RMSE, and R² scores.
-              </p>
-            </div>
-
-            <div className="p-8 rounded-3xl bg-neutral-900/90 border border-neutral-800">
-              <div className="w-12 h-12 rounded-2xl bg-white text-black flex items-center justify-center font-black mb-6">
-                <Zap className="w-6 h-6 text-black stroke-[2.5]" />
-              </div>
-              <h3 className="text-xl font-extrabold text-white mb-2">Dynamic Time-Decay</h3>
-              <p className="text-xs text-neutral-400 leading-relaxed font-medium">
-                Pricing drops dynamically as pickup deadlines approach, increasing liquidation velocity and maximizing provider revenue recovery.
-              </p>
-            </div>
-
           </div>
 
         </div>
