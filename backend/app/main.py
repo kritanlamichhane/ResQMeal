@@ -7,7 +7,7 @@ from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import settings
 from app.core.database import Base, engine, SessionLocal
-from app.api.v1 import auth, listings, reservations, notifications, ai, analytics, admin
+from app.api.v1 import auth, listings, reservations, notifications, ai, analytics, admin, shelflife
 from app.services.expiration_service import ExpirationService
 from seed_data import seed_database
 
@@ -97,6 +97,7 @@ app.include_router(notifications.router, prefix=f"{settings.API_V1_STR}/notifica
 app.include_router(ai.router, prefix=f"{settings.API_V1_STR}/ai", tags=["AI & Machine Learning"])
 app.include_router(analytics.router, prefix=f"{settings.API_V1_STR}/analytics", tags=["Impact Analytics"])
 app.include_router(admin.router, prefix=f"{settings.API_V1_STR}/admin", tags=["Administration & Health"])
+app.include_router(shelflife.router, prefix=f"{settings.API_V1_STR}/shelflife", tags=["ShelfLife AI Lifecycle"])
 
 @app.get("/health", tags=["System"])
 def health_check():
