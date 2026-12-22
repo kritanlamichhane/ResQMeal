@@ -1,14 +1,16 @@
-# ResQMeal: Production-Grade Food Surplus Reduction Platform
+# ResQMeal × ShelfLife AI: Predictive Food Waste Prevention & Rescue Platform
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-emerald.svg)](LICENSE)
 [![FastAPI](https://img.shields.io/badge/Backend-FastAPI-009688.svg?logo=fastapi)](https://fastapi.tiangolo.com)
 [![Next.js 14](https://img.shields.io/badge/Frontend-Next.js%2014-black.svg?logo=next.js)](https://nextjs.org)
+[![LangGraph](https://img.shields.io/badge/AI%20Agents-LangGraph%20%2B%20XGBoost-06C167.svg)](https://langchain-ai.github.io/langgraph/)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-blue.svg?logo=python)](https://www.python.org)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.4-blue.svg?logo=typescript)](https://www.typescriptlang.org)
 
-**ResQMeal** is a real-world food surplus reduction platform connecting **Food Providers** (restaurants, bakeries, grocery stores, cafeterias), **Consumers** seeking discounted quality meals, and **NGOs/Community Shelters** rescuing zero-cost food donations.
+**ResQMeal** (upgraded with the **ShelfLife AI Engine**) is a two-stage predictive food waste prevention and surplus rescue platform connecting **Food Providers** (restaurants, bakeries, grocery stores), **Consumers** seeking discounted Flash Specials, and **NGOs/Community Shelters** rescuing FSSAI-verified food donations.
 
-Engineered with production rigor: **atomic concurrency guarantees**, **row-level isolation**, **geospatial proximity search**, **transparent scikit-learn machine learning**, **dynamic time-decay pricing**, and a modern **Next.js 14** web application.
+- **Phase 1 — Preventive Phase (48h before expiry):** XGBoost forecasts batch spoilage risk and unsold units, queries a Recipe & Allergen RAG knowledge base (ChromaDB), and uses a LangGraph agent to generate margin-safe **Flash Specials**.
+- **Phase 2 — Rescue Phase (6–12h before expiry):** Automatically escalates unsold Flash Specials or critically expiring batches, validates FSSAI cold-chain & safety rules via RAG, and publishes ResQMeal **DONATION** listings matched to nearby NGOs.
 
 ---
 
@@ -72,12 +74,12 @@ graph TD
 
 | Layer | Technologies | Key Responsibilities |
 |---|---|---|
-| **Frontend** | Next.js 14, React 18, TypeScript, Tailwind CSS, Lucide Icons | Responsive UI, Role Dashboards, Radius Discovery, Digital QR Voucher Codes |
-| **Backend** | Python 3.10+, FastAPI, Pydantic v2, SQLAlchemy 2.0 | High-performance async REST API, strict request validation, dependency injection |
-| **Database** | PostgreSQL / SQLite (zero-docker fallback) | ACID transactions, foreign keys, check constraints, spatial bounding-box indexing |
-| **Caching & Concurrency** | Redis (with in-memory fallback) | Distributed lock coordination, sliding-window rate limiting, proximity query caching |
-| **AI & ML** | Scikit-learn, NumPy, Pandas | Real Random Forest surplus regression, dynamic price elasticity engine, vision assistant |
-| **Testing** | Pytest, Concurrent ThreadPoolExecutor, Python Load Benchmark | Multi-threaded race condition verification, unit and integration testing |
+| **Frontend** | Next.js 14, React 18, TypeScript, Tailwind CSS, Lucide Icons | Editorial UI, Dark/Light Theme, Spoilage Radar, Lifecycle Pipeline, Role Dashboards |
+| **Backend** | Python 3.10+, FastAPI, Pydantic v2, SQLAlchemy 2.0 | High-performance async REST API, `/api/v1/shelflife/*`, background escalation worker |
+| **AI Engine (`ai_engine/`)** | XGBoost, Scikit-learn, ChromaDB, LangGraph | Spoilage risk & unsold-units ML, metadata-filtered RAG KB, 3-node agent orchestration |
+| **Database** | PostgreSQL / SQLite (zero-docker fallback) | ACID transactions, `inventory_batches`, `flash_specials`, `rescue_escalations`, `food_listings` |
+| **Caching & Concurrency** | In-memory thread-safe cache & mutex locks | Distributed lock simulation, sliding-window rate limiting, proximity query caching |
+| **Testing & CI** | Pytest, Vitest, React Testing Library, GitHub Actions | Phased AI/API tests (`test/`), concurrency tests (`backend/tests/`), UI tests (`frontend/`) |
 
 ---
 
@@ -156,6 +158,14 @@ To ensure the project runs seamlessly out-of-the-box in local environments witho
 Computes a transparent composite compatibility score (0 - 100) between donation listings and NGO shelters:
 $$\text{MatchScore} = (\text{Distance} \times 0.30) + (\text{Urgency} \times 0.25) + (\text{DietaryPreference} \times 0.20) + (\text{CapacityFit} \times 0.15) + (\text{PickupCompatibility} \times 0.10)$$
 
+### AI Feature #5: ShelfLife Two-Stage AI Engine (`ai_engine/`)
+- **XGBoost Spoilage & Demand Forecasting (`ai_engine/ml/`):** Predicts `spoilage_risk_score` (0.0–1.0) and `predicted_unsold_units` from POS sales velocity, batch remaining ratio, hours to expiry, storage temperature, day of week, holidays, and weather.
+- **Metadata-Filtered RAG Knowledge Base (`ai_engine/rag/`):** ChromaDB vector store indexing merchant repurposing recipes, allergen matrices, and FSSAI food-safety donation rules (`FSSAI-BAK-01`, `FSSAI-MEA-01`, `FSSAI-DAI-01`, `FSSAI-PRO-01`, `FSSAI-GEN-01`).
+- **3-Node LangGraph Pipeline (`ai_engine/agents/`):**
+  1. **Inventory Triage Agent:** Routes batches into `TIER_1_FLASH_SPECIAL` (12–48h out), `TIER_2_RESCUE_ESCALATION` (≤12h out), or `HEALTHY`.
+  2. **Flash Special Agent:** Queries Recipe/Allergen RAG and generates margin-protected dynamic specials (`unit_cost * 1.15` floor).
+  3. **Rescue Escalation Agent:** Validates batches against Food-Safety RAG thresholds and creates structured ResQMeal `DONATION` listings.
+
 ---
 
 ## 7. Database Schema
@@ -224,52 +234,52 @@ ResQMeal includes built-in seed accounts for quick 1-click evaluation:
 - Python 3.10+
 - Node.js 18+ and npm
 
-### 1. Backend Setup
+### One-Command Full-Stack Startup (Recommended)
 ```bash
-# Navigate to backend directory
-cd backend
+# From repository root (D:\Project\ResQMeal)
+# 1. Install Python dependencies (backend + ai_engine)
+.\venv\Scripts\python.exe -m pip install -r backend/requirements.txt -r ai_engine/requirements.txt
 
-# Create virtual environment
-python -m venv ../venv
-
-# Activate virtual environment
-# Windows:
-..\venv\Scripts\activate
-# Linux/macOS:
-source ../venv/bin/activate
-
-# Install dependencies
-pip install -r requirements.txt
-
-# Start backend server (auto-seeds demo accounts and listings on first run)
-uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
-```
-- **Backend API**: `http://localhost:8000`
-- **Interactive Swagger Docs**: `http://localhost:8000/docs`
-- **Health Endpoint**: `http://localhost:8000/health`
-
-### 2. Frontend Setup
-```bash
-# Open a new terminal and navigate to frontend
-cd frontend
-
-# Install packages
+# 2. Install root & frontend Node dependencies
 npm install
+npm --prefix frontend install
 
-# Start Next.js development server
+# 3. Launch both FastAPI (:8000) and Next.js (:3000)
+npm run dev
+```
+
+### Manual Setup (Backend & Frontend Separately)
+```bash
+# Backend (from repository root)
+.\venv\Scripts\python.exe -m uvicorn app.main:app --app-dir backend --reload --host 0.0.0.0 --port 8000
+
+# Frontend (in a second terminal)
+cd frontend
 npm run dev
 ```
 - **Web App**: `http://localhost:3000`
+- **ShelfLife AI Control Center**: `http://localhost:3000/provider/shelflife`
+- **Backend API**: `http://localhost:8000`
+- **Interactive Swagger Docs**: `http://localhost:8000/docs`
+- **Health Endpoint**: `http://localhost:8000/health`
 
 ---
 
 ## 10. Running Tests & Benchmarks
 
-ResQMeal includes a complete automated test suite of **11 unit and integration tests** verifying concurrency invariants, geospatial algorithms, security, and API flows:
+ResQMeal + ShelfLife AI includes **three automated test suites** (also enforced via GitHub Actions in `.github/workflows/ci.yml`):
 
 ```bash
-# Run the entire test suite (all 11 tests pass in ~5s with zero external dependencies)
-pytest -v backend/tests/
+# 1. Phased ShelfLife AI & API tests (ML, Models, RAG, LangGraph Agents, /api/v1/shelflife/*)
+.\venv\Scripts\python.exe -m pytest test -v
+
+# 2. ResQMeal Core Regression & Concurrency Suite (11 tests)
+$env:PYTHONPATH="D:\Project\ResQMeal\backend"; .\venv\Scripts\python.exe -m pytest backend/tests -v
+
+# 3. Frontend TypeScript Check & Vitest Component Suite
+cd frontend
+npx tsc --noEmit
+npm test
 ```
 
 ### Test Coverage Highlights:
