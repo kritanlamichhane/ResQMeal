@@ -1,0 +1,42 @@
+[
+  {
+    "id": "FSSAI-BAK-01",
+    "doc_type": "food_safety",
+    "category": "BAKERY",
+    "max_temp_c": 25.0,
+    "min_hours_to_expiry": 2.0,
+    "content": "FSSAI Bakery Donation Rule (FSSAI-BAK-01): Ambient baked goods (breads, croissants, dry pastries without fresh cream/custard) are safe for NGO donation if stored below 25C, free of visible mold, sealed in food-grade packaging, and at least 2 hours remain before best-before window."
+  },
+  {
+    "id": "FSSAI-MEA-01",
+    "doc_type": "food_safety",
+    "category": "MEALS",
+    "max_temp_c": 5.0,
+    "min_hours_to_expiry": 3.0,
+    "content": "FSSAI Prepared Meals Cold-Chain Rule (FSSAI-MEA-01): Cooked ready-to-eat meals (curries, biryanis, rice platters) must be held chilled at <= 5C (or hot-held >= 60C prior to blast chill) and have at least 3 hours remaining before expiry for safe NGO transport and redistribution."
+  },
+  {
+    "id": "FSSAI-DAI-01",
+    "doc_type": "food_safety",
+    "category": "DAIRY",
+    "max_temp_c": 5.0,
+    "min_hours_to_expiry": 4.0,
+    "content": "FSSAI Dairy Safety Rule (FSSAI-DAI-01): Dairy products (yogurt, paneer, milk-based desserts) require strict cold-chain storage <= 5C at all times. Any dairy batch exceeding 5C or with < 4 hours remaining must be rejected from NGO donation."
+  },
+  {
+    "id": "FSSAI-PRO-01",
+    "doc_type": "food_safety",
+    "category": "PRODUCE",
+    "max_temp_c": 8.0,
+    "min_hours_to_expiry": 4.0,
+    "content": "FSSAI Fresh Produce Rule (FSSAI-PRO-01): Washed or cut leafy greens and fresh produce must be stored at <= 8C, free from bruising/sliminess, and donated with at least 4 hours of safe shelf life remaining."
+  },
+  {
+    "id": "FSSAI-GEN-01",
+    "doc_type": "food_safety",
+    "category": "GENERAL",
+    "max_temp_c": 25.0,
+    "min_hours_to_expiry": 2.0,
+    "content": "FSSAI General Surplus Food Labeling Rule (FSSAI-GEN-01): All donated surplus food must carry preparation timestamp, expiry/use-by timestamp, vegetarian/non-veg symbol, and allergen declarations for receiving NGOs."
+  }
+]

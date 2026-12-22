@@ -1,0 +1,72 @@
+[
+  {
+    "id": "REC-BAK-01",
+    "doc_type": "recipe",
+    "category": "BAKERY",
+    "title": "Artisan Croissant & Coffee Morning/Evening Pairing Bundle",
+    "content": "Repurpose surplus butter croissants into a high-margin 'Chef's Espresso & Croissant Pairing' or 'Toasted Almond Bostock' by brushing with simple syrup and almond frangipane, baking 8 mins at 180C. Extends perceived freshness by 12 hours and protects 65%+ gross margin.",
+    "substitutions": "Almond frangipane can be substituted with cinnamon-sugar butter glaze for nut-free kitchens.",
+    "allergens": ["gluten", "dairy", "eggs"],
+    "margin_tier": "HIGH"
+  },
+  {
+    "id": "REC-BAK-02",
+    "doc_type": "recipe",
+    "category": "BAKERY",
+    "title": "Sourdough Crouton & Bruschetta Tasting Box",
+    "content": "Day-old sourdough country loaves convert into garlic-herb bruschetta platters or crispy oven-baked croutons with olive oil and rosemary. Ideal for Flash Specials paired with soup or dip.",
+    "substitutions": "Use dairy-free olive oil instead of butter to keep the special vegan-friendly.",
+    "allergens": ["gluten"],
+    "margin_tier": "HIGH"
+  },
+  {
+    "id": "REC-MEA-01",
+    "doc_type": "recipe",
+    "category": "MEALS",
+    "title": "Paneer Tikka Masala Kathi Roll & Rice Bowl Combo",
+    "content": "Transform surplus Paneer Tikka Masala into high-velocity Express Kathi Rolls or Protein Rice Bowls with pickled onions and mint chutney. Fast assembly (<4 mins) and high consumer appeal during evening rush.",
+    "substitutions": "Swap cream finish with cashew-milk or coconut cream for lighter allergen profile if needed.",
+    "allergens": ["dairy"],
+    "margin_tier": "HIGH"
+  },
+  {
+    "id": "REC-MEA-02",
+    "doc_type": "recipe",
+    "category": "MEALS",
+    "title": "Hyderabadi Dum Biryani Family Meal Box",
+    "content": "Bundle remaining Dum Biryani portions with raita and mirchi ka salan as a discounted 'Chef's Late-Evening Feast Box'. Re-steam with a damp cloth over low heat to preserve moisture.",
+    "substitutions": "Offer cucumber-coconut raita on the side for dairy-sensitive diners.",
+    "allergens": ["dairy", "nuts"],
+    "margin_tier": "MEDIUM"
+  },
+  {
+    "id": "REC-PRO-01",
+    "doc_type": "recipe",
+    "category": "PRODUCE",
+    "title": "Fresh Spinach & Herb Green Smoothie / Saute Pack",
+    "content": "Wilting or near-expiry baby spinach and herbs can be bundled into 'Ready-to-Blend Green Smoothie Kits' or 'Garlic Saute Meal Prep Packs' with lemon and olive oil sachet.",
+    "substitutions": "Pair with seasonal citrus or apple to balance flavor without added sugar.",
+    "allergens": [],
+    "margin_tier": "HIGH"
+  },
+  {
+    "id": "REC-DAI-01",
+    "doc_type": "recipe",
+    "category": "DAIRY",
+    "title": "Greek Yogurt Parfait & Berry Granola Cup",
+    "content": "Top surplus Greek yogurt cups with toasted oats, honey, and seasonal fruit compote to create grab-and-go breakfast parfaits with a 40% higher perceived value.",
+    "substitutions": "Use maple syrup instead of honey for strict vegetarian/vegan-adjacent menus; use seed granola for nut-free.",
+    "allergens": ["dairy"],
+    "margin_tier": "HIGH"
+  },
+  {
+    "id": "REC-SNA-01",
+    "doc_type": "recipe",
+    "category": "SNACKS",
+    "title": "Assorted Savory Snack & Dip Sharing Platter",
+    "content": "Combine unsold sandwiches, wraps, or samosas into a curated 'Evening Office Sharing Box' with tamarind and mint chutneys for quick 2-for-1 Flash Special clearance.",
+    "substitutions": "Separate gluten-free items in sealed parchment sleeves to prevent cross-contact.",
+    "allergens": ["gluten"],
+    "margin_tier": "MEDIUM"
+  }
+]

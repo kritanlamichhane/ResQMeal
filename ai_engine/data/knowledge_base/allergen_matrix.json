@@ -1,0 +1,42 @@
+[
+  {
+    "id": "ALL-GLU-01",
+    "doc_type": "allergen",
+    "allergen": "gluten",
+    "category": "ALL",
+    "severity": "HIGH",
+    "content": "Gluten (wheat, barley, rye): Must be clearly labeled on all bakery, bread, pastry, and breaded snack specials. Avoid cross-contact by storing gluten-containing items on lower racks away from gluten-free produce or meals."
+  },
+  {
+    "id": "ALL-DAI-01",
+    "doc_type": "allergen",
+    "allergen": "dairy",
+    "category": "ALL",
+    "severity": "HIGH",
+    "content": "Dairy (milk, butter, paneer, yogurt, cream): Mandatory allergen disclosure required for Flash Specials and NGO donation manifests. Keep chilled at <= 5C."
+  },
+  {
+    "id": "ALL-NUT-01",
+    "doc_type": "allergen",
+    "allergen": "nuts",
+    "category": "ALL",
+    "severity": "CRITICAL",
+    "content": "Tree nuts & peanuts (cashews, almonds, pistachios in biryanis, gravies, pastries): High anaphylaxis risk. Always highlight explicitly in promotional copy and NGO donation labels; never omit nut garnishes."
+  },
+  {
+    "id": "ALL-EGG-01",
+    "doc_type": "allergen",
+    "allergen": "eggs",
+    "category": "ALL",
+    "severity": "MEDIUM",
+    "content": "Eggs (glazes, brioche, croissants, mayonnaise): Disclose clearly so vegetarian consumers who avoid eggs can filter accurately."
+  },
+  {
+    "id": "ALL-SOY-01",
+    "doc_type": "allergen",
+    "allergen": "soy",
+    "category": "ALL",
+    "severity": "MEDIUM",
+    "content": "Soy (soybean oil, tofu, Asian sauces): Label clearly in prepared meals and snack marinades."
+  }
+]

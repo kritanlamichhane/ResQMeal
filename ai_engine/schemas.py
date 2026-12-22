@@ -54,3 +54,28 @@ class BatchForecastOutput(BaseModel):
     recommended_tier: Literal["HEALTHY", "TIER_1_FLASH_SPECIAL", "TIER_2_RESCUE_ESCALATION"]
     top_risk_factors: List[str] = Field(default_factory=list)
     metrics: Optional[Dict[str, Any]] = None
+
+
+class RAGDocumentChunk(BaseModel):
+    """A single retrieved knowledge-base document with metadata and similarity score."""
+
+    doc_id: str
+    content: str
+    metadata: Dict[str, Any] = Field(default_factory=dict)
+    score: float = Field(default=0.0, ge=0.0, le=1.0)
+
+
+class RecipeSuggestionResult(BaseModel):
+    """Structured recipe, substitution, and allergen context retrieved for Flash Specials."""
+
+    recipes: List[RAGDocumentChunk] = Field(default_factory=list)
+    allergen_guidance: List[RAGDocumentChunk] = Field(default_factory=list)
+
+
+class SafetyValidationResult(BaseModel):
+    """Structured food-safety compliance decision from Food-Safety RAG rules."""
+
+    passed: bool
+    citations: List[str] = Field(default_factory=list)
+    notes: str
+    matched_rules: List[RAGDocumentChunk] = Field(default_factory=list)
