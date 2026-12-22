@@ -9,7 +9,7 @@ retrieval work offline with zero model-download latency.
 import hashlib
 import math
 import re
-from typing import List
+from typing import Any, Dict, List
 
 TOKEN_RE = re.compile(r"[a-z0-9]+")
 
@@ -19,6 +19,21 @@ class LocalHashEmbeddingFunction:
 
     def __init__(self, dim: int = 384):
         self.dim = dim
+
+    @staticmethod
+    def name() -> str:
+        return "local_hash_384"
+
+    @staticmethod
+    def is_legacy() -> bool:
+        return False
+
+    def get_config(self) -> Dict[str, Any]:
+        return {"dim": self.dim}
+
+    @classmethod
+    def build_from_config(cls, config: Dict[str, Any]) -> "LocalHashEmbeddingFunction":
+        return cls(dim=int(config.get("dim", 384)))
 
     def _embed_single(self, text: str) -> List[float]:
         vec = [0.0] * self.dim

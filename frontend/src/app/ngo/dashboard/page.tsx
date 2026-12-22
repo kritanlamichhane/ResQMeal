@@ -70,16 +70,16 @@ export default function NGODashboard() {
 
       <div className="mb-6 flex justify-between items-center">
         <div>
-          <h2 className="text-xl sm:text-2xl font-black text-black tracking-tight">
+          <h2 className="text-xl sm:text-2xl font-black text-black dark:text-white tracking-tight">
             AI Multi-Factor Matched Donations
           </h2>
-          <p className="text-xs text-neutral-500 font-medium mt-0.5">
+          <p className="text-xs text-neutral-500 dark:text-neutral-400 font-medium mt-0.5">
             Ranked by distance, urgency, food preferences, and daily shelter volume.
           </p>
         </div>
         <button
           onClick={loadDonations}
-          className="text-xs font-bold text-black hover:underline flex items-center gap-1"
+          className="text-xs font-bold text-black dark:text-white hover:underline flex items-center gap-1"
         >
           <RefreshCw className="w-3.5 h-3.5" /> Refresh
         </button>
@@ -88,7 +88,7 @@ export default function NGODashboard() {
       {isLoading ? (
         <div className="space-y-4">
           {[1, 2].map((n) => (
-            <div key={n} className="h-32 bg-neutral-100 rounded-2xl animate-pulse" />
+            <div key={n} className="h-32 bg-neutral-100 dark:bg-neutral-900 rounded-2xl animate-pulse" />
           ))}
         </div>
       ) : matches.length > 0 ? (
@@ -96,42 +96,42 @@ export default function NGODashboard() {
           {matches.map((item) => (
             <div
               key={item.listing_id}
-              className="bg-white rounded-2xl border border-neutral-200 hover:border-black transition-all p-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-6 shadow-sm"
+              className="bg-white dark:bg-[#141414] rounded-2xl border border-neutral-200 dark:border-neutral-800 hover:border-black dark:hover:border-neutral-600 transition-all p-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-6 shadow-sm"
             >
               <div className="flex-1">
                 <div className="flex flex-wrap items-center gap-2 mb-2">
-                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-black text-white">
+                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-black dark:bg-white text-white dark:text-black">
                     Match: {item.match_score}/100
                   </span>
                   <span className="text-xs font-bold text-[#05944F] bg-[#E8F8EE] px-2.5 py-0.5 rounded-full">
                     100% Free
                   </span>
                   {item.title.startsWith('[NGO Rescue]') && (
-                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-black bg-neutral-100 border border-neutral-200 px-2.5 py-0.5 rounded-full">
+                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-black dark:text-white bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 px-2.5 py-0.5 rounded-full">
                       <ShieldCheck className="w-3.5 h-3.5 text-[#05944F]" />
                       FSSAI Safety Verified
                     </span>
                   )}
                 </div>
 
-                <h3 className="text-lg font-black text-black tracking-tight">
+                <h3 className="text-lg font-black text-black dark:text-white tracking-tight">
                   {item.title}
                 </h3>
-                <p className="text-xs font-medium text-neutral-500 mt-0.5">
+                <p className="text-xs font-medium text-neutral-500 dark:text-neutral-400 mt-0.5">
                   Donated by {item.provider_name} • Category: {item.category}
                 </p>
 
-                <div className="flex items-center gap-4 mt-3 text-xs text-neutral-700 font-medium">
+                <div className="flex items-center gap-4 mt-3 text-xs text-neutral-700 dark:text-neutral-300 font-medium">
                   <span className="flex items-center gap-1">
                     <MapPin className="w-3.5 h-3.5 text-neutral-400" />
                     <strong>{item.distance_km} km away</strong>
                   </span>
-                  <span className="flex items-center gap-1 text-black font-semibold bg-neutral-100 px-2 py-0.5 rounded-md">
-                    <Clock className="w-3.5 h-3.5 text-neutral-500" />
+                  <span className="flex items-center gap-1 text-black dark:text-white font-semibold bg-neutral-100 dark:bg-neutral-800 px-2 py-0.5 rounded-md">
+                    <Clock className="w-3.5 h-3.5 text-neutral-500 dark:text-neutral-400" />
                     {item.urgency_hours}h pickup window
                   </span>
                   <span>
-                    Available: <strong className="text-black">{item.quantity} portions</strong>
+                    Available: <strong className="text-black dark:text-white">{item.quantity} portions</strong>
                   </span>
                 </div>
               </div>
@@ -139,18 +139,18 @@ export default function NGODashboard() {
               <div>
                 <button
                   onClick={() => handleClaim(item.listing_id, item.quantity)}
-                  className="w-full sm:w-auto px-6 py-3 bg-black hover:bg-neutral-800 text-white rounded-full text-xs font-bold transition-all flex items-center justify-center gap-1.5 shadow-md"
+                  className="w-full sm:w-auto px-6 py-3 bg-black dark:bg-[#06C167] hover:bg-neutral-800 dark:hover:bg-[#05a858] text-white dark:text-black rounded-full text-xs font-bold transition-all flex items-center justify-center gap-1.5 shadow-md"
                 >
-                  <HeartHandshake className="w-4 h-4 text-[#06C167]" /> Claim All ({item.quantity} Portions)
+                  <HeartHandshake className="w-4 h-4 text-[#06C167] dark:text-black" /> Claim All ({item.quantity} Portions)
                 </button>
               </div>
             </div>
           ))}
         </div>
       ) : (
-        <div className="text-center py-20 bg-neutral-50 rounded-3xl border border-neutral-200 p-8">
+        <div className="text-center py-20 bg-neutral-50 dark:bg-[#141414] rounded-3xl border border-neutral-200 dark:border-neutral-800 p-8">
           <HeartHandshake className="w-12 h-12 text-neutral-400 mx-auto mb-3" />
-          <h3 className="text-lg font-black text-black mb-1">No active donation listings</h3>
+          <h3 className="text-lg font-black text-black dark:text-white mb-1">No active donation listings</h3>
           <p className="text-xs text-neutral-500 max-w-sm mx-auto font-medium">
             All current surplus batches have been claimed. New donations will appear automatically.
           </p>

@@ -9,6 +9,7 @@ from app.core.config import settings
 from app.core.database import Base, engine, SessionLocal
 from app.api.v1 import auth, listings, reservations, notifications, ai, analytics, admin, shelflife
 from app.services.expiration_service import ExpirationService
+from app.services.shelflife_service import ShelfLifeService
 from seed_data import seed_database
 
 logging.basicConfig(
@@ -23,9 +24,10 @@ async def background_reservation_cleaner():
         try:
             db = SessionLocal()
             stats = ExpirationService.process_expired_reservations_and_listings(db)
+            auto_escalated = ShelfLifeService.process_due_escalations(db)
             db.close()
-            if stats["expired_reservations"] > 0 or stats["expired_listings"] > 0:
-                logger.info(f"Background Expiration Worker: {stats}")
+            if stats["expired_reservations"] > 0 or stats["expired_listings"] > 0 or auto_escalated > 0:
+                logger.info(f"Background Worker: {stats}, shelflife_auto_escalated={auto_escalated}")
         except Exception as e:
             logger.error(f"Error in background cleaner: {e}")
         await asyncio.sleep(60) # Run every 60 seconds

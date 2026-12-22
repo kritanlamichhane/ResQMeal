@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth-context';
+import { useTheme } from '@/lib/theme-context';
 import { api } from '@/lib/api';
 import { 
   Utensils, 
@@ -20,7 +21,9 @@ import {
   ShoppingBag,
   Sparkles,
   Info,
-  X
+  X,
+  Sun,
+  Moon
 } from 'lucide-react';
 
 interface NotificationItem {
@@ -34,6 +37,7 @@ interface NotificationItem {
 
 export function Navbar() {
   const { user, role, logout } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const pathname = usePathname();
   const router = useRouter();
 
@@ -269,6 +273,15 @@ export function Navbar() {
 
           {/* Right Action Menu (Uber High-Contrast Buttons) */}
           <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+              className="p-2 rounded-full bg-neutral-900 hover:bg-neutral-800 text-neutral-300 hover:text-white border border-neutral-800 transition-colors"
+              title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+            >
+              {theme === 'dark' ? <Sun className="w-4 h-4 text-[#06C167]" /> : <Moon className="w-4 h-4" />}
+            </button>
             {user ? (
               <>
                 <span className="hidden sm:inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-neutral-900 text-neutral-300 border border-neutral-800 uppercase tracking-wider">

@@ -32,6 +32,7 @@ htmlcov/
 *.db
 *.log
 backend/resqmeal.db
+ai_engine/rag/chroma_db/
 
 # Node / Next.js
 node_modules/

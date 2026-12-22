@@ -7,11 +7,121 @@ import { api } from '@/lib/api';
 import { FoodListing, PlatformMetrics } from '@/types';
 import { FoodCard } from '@/components/FoodCard';
 import { ReservationModal } from '@/components/ReservationModal';
-import { 
-  ArrowRight, ShieldCheck, Zap, Utensils, 
-  Leaf, HeartHandshake, Store, TrendingUp, Lock, MapPin, Search, ChevronDown, Check, Sparkles, BrainCircuit
-} from 'lucide-react';
+import { ScrollReveal } from '@/components/ScrollReveal';
 import { BANGALORE_NEIGHBORHOODS, NeighborhoodLocation, resolveNeighborhood } from '@/lib/neighborhoods';
+import {
+  ArrowRight,
+  MapPin,
+  ChevronDown,
+  Check,
+  Search,
+  Sparkles,
+  HeartHandshake,
+  Utensils,
+  Store,
+} from 'lucide-react';
+
+const DEMO_FALLBACK_LISTINGS: FoodListing[] = [
+  {
+    id: 901,
+    provider_id: 1,
+    title: 'Flash Special: Artisan Butter Croissants (35% Off)',
+    description: 'Freshly baked French butter croissants. Re-crisp at 180C for 3 mins.',
+    category: 'BAKERY',
+    quantity: 20,
+    remaining_quantity: 12,
+    unit: 'pieces',
+    original_price: 140,
+    surplus_price: 91,
+    listing_type: 'SALE',
+    image_url: 'https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=700',
+    is_vegetarian: true,
+    expiry_time: new Date(Date.now() + 18 * 3600000).toISOString(),
+    pickup_start_time: new Date().toISOString(),
+    pickup_end_time: new Date(Date.now() + 10 * 3600000).toISOString(),
+    latitude: 12.9784,
+    longitude: 77.6408,
+    status: 'ACTIVE',
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+    provider: {
+      id: 1,
+      business_name: 'Artisan Crust & Pastry Bar',
+      business_type: 'Bakery',
+      address: '100 Feet Road, Indiranagar',
+      city: 'Bangalore',
+      latitude: 12.9784,
+      longitude: 77.6408,
+    },
+    distance_km: 1.4,
+  },
+  {
+    id: 902,
+    provider_id: 2,
+    title: 'Flash Special: Paneer Tikka Masala Bowl (30% Off)',
+    description: 'Slow-cooked cottage cheese in aromatic gravy with jeera rice.',
+    category: 'MEALS',
+    quantity: 15,
+    remaining_quantity: 8,
+    unit: 'portions',
+    original_price: 280,
+    surplus_price: 196,
+    listing_type: 'SALE',
+    image_url: 'https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=700',
+    is_vegetarian: true,
+    expiry_time: new Date(Date.now() + 14 * 3600000).toISOString(),
+    pickup_start_time: new Date().toISOString(),
+    pickup_end_time: new Date(Date.now() + 8 * 3600000).toISOString(),
+    latitude: 12.9352,
+    longitude: 77.6245,
+    status: 'ACTIVE',
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+    provider: {
+      id: 2,
+      business_name: 'Royal Spice Grand Kitchen',
+      business_type: 'Restaurant',
+      address: '80 Feet Road, Koramangala',
+      city: 'Bangalore',
+      latitude: 12.9352,
+      longitude: 77.6245,
+    },
+    distance_km: 2.8,
+  },
+  {
+    id: 903,
+    provider_id: 1,
+    title: '[NGO Rescue] Sourdough Country Loaves',
+    description: 'FSSAI Safety Verified (FSSAI-BAK-01). Ambient baked goods ready for shelter pickup.',
+    category: 'BAKERY',
+    quantity: 18,
+    remaining_quantity: 18,
+    unit: 'loaves',
+    original_price: 220,
+    surplus_price: 0,
+    listing_type: 'DONATION',
+    image_url: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?w=700',
+    is_vegetarian: true,
+    expiry_time: new Date(Date.now() + 9 * 3600000).toISOString(),
+    pickup_start_time: new Date().toISOString(),
+    pickup_end_time: new Date(Date.now() + 7 * 3600000).toISOString(),
+    latitude: 12.9784,
+    longitude: 77.6408,
+    status: 'ACTIVE',
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+    provider: {
+      id: 1,
+      business_name: 'Artisan Crust & Pastry Bar',
+      business_type: 'Bakery',
+      address: '100 Feet Road, Indiranagar',
+      city: 'Bangalore',
+      latitude: 12.9784,
+      longitude: 77.6408,
+    },
+    distance_km: 1.4,
+  },
+];
 
 export default function HomePage() {
   const router = useRouter();
@@ -23,7 +133,7 @@ export default function HomePage() {
   const [selectedListing, setSelectedListing] = useState<FoodListing | null>(null);
   const [activeTab, setActiveTab] = useState<'consumer' | 'provider' | 'ngo'>('consumer');
 
-  // Interactive Place Selection State
+  // Neighborhood search state
   const [selectedLocation, setSelectedLocation] = useState('Bangalore Central');
   const [selectedCoords, setSelectedCoords] = useState({ lat: 12.9716, lng: 77.5946 });
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
@@ -34,11 +144,15 @@ export default function HomePage() {
         if (items && items.length > 0) {
           setFeaturedListings(items.slice(0, 3));
         } else {
-          api.getListings({ size: 3 }).then((d) => setFeaturedListings(d.items || []));
+          return api.getListings({ size: 3 }).then((d) => {
+            setFeaturedListings(d.items?.length ? d.items : DEMO_FALLBACK_LISTINGS);
+          });
         }
       })
       .catch(() => {
-        api.getListings({ size: 3 }).then((d) => setFeaturedListings(d.items || []));
+        api.getListings({ size: 3 })
+          .then((d) => setFeaturedListings(d.items?.length ? d.items : DEMO_FALLBACK_LISTINGS))
+          .catch(() => setFeaturedListings(DEMO_FALLBACK_LISTINGS));
       });
   };
 
@@ -49,6 +163,7 @@ export default function HomePage() {
         setBackendOffline(false);
       })
       .catch(() => setBackendOffline(true));
+
     loadListingsForCoords(selectedCoords.lat, selectedCoords.lng);
 
     const handleClickOutside = (event: MouseEvent) => {
@@ -70,17 +185,16 @@ export default function HomePage() {
   const handleLocationSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const matched = resolveNeighborhood(selectedLocation);
-
     router.push(
       `/consumer/dashboard?location=${encodeURIComponent(selectedLocation)}&lat=${matched.lat}&lng=${matched.lng}`
     );
   };
 
   return (
-    <div className="flex flex-col min-h-screen font-sans bg-white text-black">
+    <div className="flex flex-col min-h-screen font-sans bg-white dark:bg-[#0A0A0A] text-black dark:text-white transition-colors">
       {backendOffline && (
-        <div className="bg-neutral-900 text-neutral-200 text-xs font-semibold px-4 py-2 text-center border-b border-neutral-800 flex items-center justify-center gap-3">
-          <span>Backend API is currently offline — showing cached demo preview. Start FastAPI on port 8000 for live data.</span>
+        <div className="bg-neutral-900 text-neutral-300 text-xs font-medium px-4 py-2 text-center border-b border-neutral-800 flex items-center justify-center gap-3">
+          <span>Backend API is offline — showing demo preview. Start FastAPI on port 8000 for live data.</span>
           <button
             type="button"
             onClick={() => setBackendOffline(false)}
@@ -90,446 +204,419 @@ export default function HomePage() {
           </button>
         </div>
       )}
-      
-      {/* 1. Hero Section (Uber Website Style) */}
-      <section className="relative bg-white pt-10 pb-20 border-b border-neutral-200">
+
+      {/* 1. Uber Editorial Dark Hero */}
+      <section className="bg-black text-white pt-16 pb-20 lg:pt-24 lg:pb-28">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            
-            {/* Left Content Column */}
             <div className="lg:col-span-7">
-              <p className="text-xs sm:text-sm font-semibold text-neutral-500 mb-4">
-                A unified food waste prevention and surplus rescue platform—helping kitchens sell at-risk inventory early and auto-donate unsold meals to local shelters.
+              <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#06C167] mb-4">
+                ResQMeal &times; ShelfLife AI
+              </p>
+              <h1 className="text-4xl sm:text-6xl lg:text-[64px] font-black tracking-tighter leading-[1.03] text-white mb-6">
+                Rethink how kitchens handle surplus.
+              </h1>
+              <p className="text-base sm:text-lg text-neutral-300 max-w-xl font-normal leading-relaxed mb-8">
+                A unified food waste prevention and rescue platform—helping kitchens sell at-risk inventory early and auto-donate unsold meals to local shelters.
               </p>
 
-              {/* Interactive 3-Card Role Journey Selector */}
+              {/* Minimal Underline Role Switcher (Uber Editorial Style) */}
               <div
                 role="tablist"
-                aria-label="Choose your ResQMeal role"
-                className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-8"
+                aria-label="Select platform experience"
+                className="flex items-center gap-6 border-b border-neutral-800 mb-7"
               >
                 {[
-                  {
-                    id: 'consumer' as const,
-                    step: '01',
-                    title: 'Order Food',
-                    subtitle: 'Flash deals up to 70% off',
-                    icon: Utensils,
-                  },
-                  {
-                    id: 'provider' as const,
-                    step: '02',
-                    title: 'For Kitchens',
-                    subtitle: '48h AI spoilage radar',
-                    icon: Store,
-                  },
-                  {
-                    id: 'ngo' as const,
-                    step: '03',
-                    title: 'For Relief NGOs',
-                    subtitle: 'Verified free donations',
-                    icon: HeartHandshake,
-                  },
-                ].map((item) => {
-                  const Icon = item.icon;
-                  const isActive = activeTab === item.id;
+                  { id: 'consumer' as const, label: 'Order Food', icon: Utensils },
+                  { id: 'provider' as const, label: 'For Kitchens', icon: Store },
+                  { id: 'ngo' as const, label: 'For Relief NGOs', icon: HeartHandshake },
+                ].map((tab) => {
+                  const Icon = tab.icon;
+                  const active = activeTab === tab.id;
                   return (
                     <button
-                      key={item.id}
+                      key={tab.id}
                       type="button"
                       role="tab"
-                      aria-selected={isActive}
-                      onClick={() => setActiveTab(item.id)}
-                      className={`group text-left p-3.5 rounded-2xl border transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black ${
-                        isActive
-                          ? 'bg-black text-white border-black shadow-md'
-                          : 'bg-neutral-50 text-black border-neutral-200 hover:border-black hover:bg-white'
+                      aria-selected={active}
+                      onClick={() => setActiveTab(tab.id)}
+                      className={`pb-3.5 text-sm font-bold flex items-center gap-2 border-b-2 transition-colors ${
+                        active
+                          ? 'border-white text-white'
+                          : 'border-transparent text-neutral-400 hover:text-white'
                       }`}
                     >
-                      <div className="flex items-center justify-between mb-2">
-                        <span
-                          className={`text-[10px] font-black tracking-widest uppercase ${
-                            isActive ? 'text-[#06C167]' : 'text-neutral-400'
-                          }`}
-                        >
-                          {item.step}
-                        </span>
-                        <Icon
-                          className={`w-4 h-4 ${
-                            isActive ? 'text-[#06C167]' : 'text-neutral-500 group-hover:text-black'
-                          }`}
-                        />
-                      </div>
-                      <div className="text-xs font-extrabold leading-tight">{item.title}</div>
-                      <div
-                        className={`text-[11px] font-medium mt-0.5 leading-snug ${
-                          isActive ? 'text-neutral-300' : 'text-neutral-500'
-                        }`}
-                      >
-                        {item.subtitle}
-                      </div>
+                      <Icon className={`w-4 h-4 ${active ? 'text-[#06C167]' : ''}`} />
+                      {tab.label}
                     </button>
                   );
                 })}
               </div>
 
-              {/* Dynamic Headline Based on Uber Tab */}
+              {/* Dynamic Action Area */}
               {activeTab === 'consumer' && (
-                <div className="animate-in fade-in duration-200">
-                  <h1 className="text-4xl sm:text-6xl font-black tracking-tight text-black leading-[1.08] mb-6">
-                    Order surplus food.<br />
-                    Save up to <span className="text-[#06C167]">70%</span>.
-                  </h1>
-                  <p className="text-base sm:text-lg text-neutral-600 max-w-xl font-medium leading-relaxed mb-8">
-                    Discover freshly prepared meals, pastries, and produce from top restaurants and bakeries near you before closing time.
-                  </p>
-                  
-                  {/* Uber Style Location Search Bar with Neighborhood Selection */}
-                  <div className="relative max-w-xl mb-6" ref={dropdownRef}>
-                    <form onSubmit={handleLocationSubmit} className="flex flex-col sm:flex-row gap-3">
-                      <div className="relative flex-1 flex items-center gap-3 px-4 py-3.5 bg-neutral-100 rounded-2xl border border-neutral-200 focus-within:border-black focus-within:bg-white transition-all">
-                        <MapPin className="w-5 h-5 text-black flex-shrink-0" />
-                        <input
-                          type="text"
-                          value={selectedLocation}
-                          onChange={(e) => {
-                            setSelectedLocation(e.target.value);
-                            setIsDropdownOpen(true);
-                          }}
-                          onFocus={() => setIsDropdownOpen(true)}
-                          placeholder="Select neighborhood (e.g. Koramangala)"
-                          className="w-full bg-transparent text-sm font-semibold text-black placeholder-neutral-400 focus:outline-none"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-                          className="p-1 text-neutral-400 hover:text-black transition-colors"
-                          title="Select neighborhood"
-                        >
-                          <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${isDropdownOpen ? 'rotate-180 text-black' : ''}`} />
-                        </button>
-                      </div>
-
+                <div className="max-w-xl" ref={dropdownRef}>
+                  <form
+                    onSubmit={handleLocationSubmit}
+                    className="flex flex-col sm:flex-row bg-white rounded-xl p-1.5 shadow-2xl"
+                  >
+                    <div className="relative flex-1 flex items-center gap-3 px-3.5 py-2.5">
+                      <Search className="w-4 h-4 text-neutral-500 shrink-0" />
+                      <input
+                        type="text"
+                        value={selectedLocation}
+                        onChange={(e) => {
+                          setSelectedLocation(e.target.value);
+                          setIsDropdownOpen(true);
+                        }}
+                        onFocus={() => setIsDropdownOpen(true)}
+                        placeholder="Search neighborhood (e.g. Indiranagar)"
+                        className="w-full bg-transparent text-sm font-semibold text-black placeholder-neutral-400 focus:outline-none"
+                      />
                       <button
-                        type="submit"
-                        className="px-7 py-3.5 bg-black hover:bg-neutral-800 text-white font-extrabold rounded-2xl text-sm transition-all flex items-center justify-center gap-2 shadow-md flex-shrink-0 active:scale-98"
+                        type="button"
+                        onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+                        className="p-1 text-neutral-400 hover:text-black"
+                        aria-label="Toggle neighborhood list"
                       >
-                        Find Food <ArrowRight className="w-4 h-4" />
+                        <ChevronDown
+                          className={`w-4 h-4 transition-transform ${isDropdownOpen ? 'rotate-180 text-black' : ''}`}
+                        />
                       </button>
-                    </form>
 
-                    {/* Neighborhood Dropdown Menu */}
-                    {isDropdownOpen && (
-                      <div className="absolute top-full left-0 right-0 sm:right-36 mt-2 bg-white rounded-2xl border border-neutral-200 shadow-2xl z-40 overflow-hidden divide-y divide-neutral-100 animate-in fade-in slide-in-from-top-2 duration-150">
-                        <div className="px-4 py-2 bg-neutral-50 text-[10px] font-black uppercase tracking-wider text-neutral-400">
-                          Select Delivery / Pickup Zone
-                        </div>
-                        <div className="max-h-60 overflow-y-auto">
-                          {BANGALORE_NEIGHBORHOODS.map((place) => {
-                            const isSelected = selectedLocation.toLowerCase() === place.name.toLowerCase();
-                            return (
-                              <button
-                                key={place.id}
-                                type="button"
-                                onClick={() => handleSelectPlace(place)}
-                                className={`w-full px-4 py-3 flex items-center justify-between text-left hover:bg-neutral-50 transition-colors ${
-                                  isSelected ? 'bg-neutral-100' : ''
-                                }`}
-                              >
-                                <div className="flex items-center gap-3">
-                                  <div className="w-8 h-8 rounded-full bg-neutral-200 flex items-center justify-center text-black">
-                                    <MapPin className="w-4 h-4" />
+                      {isDropdownOpen && (
+                        <div className="absolute top-full left-0 right-0 mt-3 bg-white rounded-xl border border-neutral-200 shadow-2xl z-40 overflow-hidden divide-y divide-neutral-100">
+                          <div className="px-4 py-2 bg-neutral-50 text-[10px] font-black uppercase tracking-wider text-neutral-400">
+                            Pickup Zones
+                          </div>
+                          <div className="max-h-56 overflow-y-auto">
+                            {BANGALORE_NEIGHBORHOODS.map((place) => {
+                              const isSelected =
+                                selectedLocation.toLowerCase() === place.name.toLowerCase();
+                              return (
+                                <button
+                                  key={place.id}
+                                  type="button"
+                                  onClick={() => handleSelectPlace(place)}
+                                  className="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-neutral-50 transition-colors"
+                                >
+                                  <div className="flex items-center gap-3">
+                                    <MapPin className="w-4 h-4 text-neutral-500" />
+                                    <div>
+                                      <div className="text-xs font-bold text-black">{place.name}</div>
+                                      <div className="text-[11px] text-neutral-500">{place.landmark}</div>
+                                    </div>
                                   </div>
-                                  <div>
-                                    <div className="text-xs font-bold text-black">{place.name}</div>
-                                    <div className="text-[11px] text-neutral-500 font-medium">{place.landmark}</div>
-                                  </div>
-                                </div>
-                                {isSelected && (
-                                  <Check className="w-4 h-4 text-[#06C167] stroke-[3]" />
-                                )}
-                              </button>
-                            );
-                          })}
+                                  {isSelected && <Check className="w-4 h-4 text-[#06C167] stroke-[3]" />}
+                                </button>
+                              );
+                            })}
+                          </div>
                         </div>
-                      </div>
-                    )}
-
-                    {/* Quick Select Neighborhood Chips */}
-                    <div className="flex flex-wrap items-center gap-2 mt-3.5">
-                      <span className="text-[11px] font-bold text-neutral-400 uppercase tracking-wider mr-1">
-                        Popular:
-                      </span>
-                      {BANGALORE_NEIGHBORHOODS.slice(0, 4).map((place) => {
-                        const isSelected = selectedLocation.toLowerCase() === place.name.toLowerCase();
-                        return (
-                          <button
-                            key={place.id}
-                            type="button"
-                            onClick={() => handleSelectPlace(place)}
-                            className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all ${
-                              isSelected
-                                ? 'bg-black text-white shadow-sm'
-                                : 'bg-neutral-100 hover:bg-neutral-200 text-neutral-700'
-                            }`}
-                          >
-                            {place.label}
-                          </button>
-                        );
-                      })}
+                      )}
                     </div>
+
+                    <button
+                      type="submit"
+                      className="px-6 py-3 bg-black hover:bg-neutral-800 text-white font-bold rounded-lg text-sm transition-colors flex items-center justify-center gap-2 shrink-0"
+                    >
+                      Find Surplus <ArrowRight className="w-4 h-4" />
+                    </button>
+                  </form>
+
+                  <div className="flex flex-wrap items-center gap-3 mt-4 text-xs text-neutral-400">
+                    <span className="font-semibold">Popular:</span>
+                    {BANGALORE_NEIGHBORHOODS.slice(0, 4).map((place) => (
+                      <button
+                        key={place.id}
+                        type="button"
+                        onClick={() => handleSelectPlace(place)}
+                        className={`hover:text-white transition-colors font-medium ${
+                          selectedLocation.toLowerCase() === place.name.toLowerCase()
+                            ? 'text-white underline underline-offset-4'
+                            : ''
+                        }`}
+                      >
+                        {place.label}
+                      </button>
+                    ))}
                   </div>
                 </div>
               )}
 
               {activeTab === 'provider' && (
-                <div className="animate-in fade-in duration-200">
-                  <h1 className="text-4xl sm:text-6xl font-black tracking-tight text-black leading-[1.08] mb-6">
-                    Predict spoilage.<br />
-                    Save <span className="text-[#06C167]">revenue &amp; meals</span>.
-                  </h1>
-                  <p className="text-base sm:text-lg text-neutral-600 max-w-xl font-medium leading-relaxed mb-8">
-                    Catch at-risk inventory 48h early with XGBoost &amp; Flash Specials, then auto-escalate unsold batches to verified NGOs via Food-Safety RAG.
-                  </p>
-                  <div className="flex flex-wrap gap-3">
-                    <Link
-                      href="/provider/shelflife"
-                      className="px-7 py-3.5 bg-black hover:bg-neutral-800 text-white font-extrabold rounded-2xl text-sm transition-all flex items-center gap-2 shadow-md"
-                    >
-                      <Sparkles className="w-4 h-4 text-[#06C167]" /> Open ShelfLife AI <ArrowRight className="w-4 h-4" />
-                    </Link>
-                    <Link
-                      href="/provider/create-listing"
-                      className="px-6 py-3.5 bg-neutral-100 hover:bg-neutral-200 text-black font-extrabold rounded-2xl text-sm transition-all flex items-center gap-2"
-                    >
-                      + Add Surplus Listing
-                    </Link>
-                  </div>
-                </div>
-              )}
-
-              {activeTab === 'ngo' && (
-                <div className="animate-in fade-in duration-200">
-                  <h1 className="text-4xl sm:text-6xl font-black tracking-tight text-black leading-[1.08] mb-6">
-                    Connect kitchens to<br />
-                    <span className="text-[#06C167]">community shelters</span>.
-                  </h1>
-                  <p className="text-base sm:text-lg text-neutral-600 max-w-xl font-medium leading-relaxed mb-8">
-                    Claim 100% free food donations automatically matched to your shelter&apos;s daily meal capacity and dietary needs.
-                  </p>
+                <div className="flex flex-wrap items-center gap-4">
                   <Link
-                    href="/ngo/dashboard"
-                    className="inline-flex px-7 py-3.5 bg-black hover:bg-neutral-800 text-white font-extrabold rounded-2xl text-sm transition-all items-center gap-2 shadow-md"
+                    href="/provider/shelflife"
+                    className="px-6 py-3.5 bg-white text-black hover:bg-neutral-200 font-bold rounded-lg text-sm transition-colors inline-flex items-center gap-2"
                   >
-                    Claim Free Donations <ArrowRight className="w-4 h-4" />
+                    <Sparkles className="w-4 h-4 text-[#05944F]" />
+                    Open ShelfLife AI
+                    <ArrowRight className="w-4 h-4" />
+                  </Link>
+                  <Link
+                    href="/provider/create-listing"
+                    className="px-6 py-3.5 bg-neutral-900 text-white border border-neutral-700 hover:border-white font-bold rounded-lg text-sm transition-colors"
+                  >
+                    Add Surplus Listing
                   </Link>
                 </div>
               )}
 
-              <div className="flex items-center gap-6 mt-8 pt-6 border-t border-neutral-100 text-xs text-neutral-500 font-semibold">
-                <span className="flex items-center gap-1.5"><ShieldCheck className="w-4 h-4 text-[#06C167]" /> FSSAI Certified Partners</span>
-                <span className="flex items-center gap-1.5"><Lock className="w-4 h-4 text-black" /> Atomic Concurrency Locked</span>
-              </div>
-
+              {activeTab === 'ngo' && (
+                <div className="flex flex-wrap items-center gap-4">
+                  <Link
+                    href="/ngo/dashboard"
+                    className="px-6 py-3.5 bg-white text-black hover:bg-neutral-200 font-bold rounded-lg text-sm transition-colors inline-flex items-center gap-2"
+                  >
+                    <HeartHandshake className="w-4 h-4 text-[#05944F]" />
+                    Open Relief Portal
+                    <ArrowRight className="w-4 h-4" />
+                  </Link>
+                </div>
+              )}
             </div>
 
-            {/* Right Visual Card (Uber Eats Lifestyle Composition) */}
-            <div className="lg:col-span-5">
-              <div className="relative rounded-3xl overflow-hidden shadow-2xl border border-neutral-200 aspect-[4/3] lg:aspect-[1/1] bg-neutral-900">
+            {/* Right Clean Editorial Visual */}
+            <div className="lg:col-span-5 relative">
+              <div
+                aria-hidden="true"
+                className="absolute -inset-4 rounded-3xl bg-gradient-to-tr from-[#06C167]/20 via-transparent to-white/5 blur-2xl pointer-events-none"
+              />
+              <div className="relative rounded-2xl overflow-hidden aspect-[4/3] bg-neutral-900 border border-neutral-800 shadow-2xl group">
                 <img
                   src="https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=1000"
-                  alt="Delicious surplus food"
-                  className="w-full h-full object-cover opacity-90 hover:scale-105 transition-transform duration-700"
+                  alt="Freshly baked artisan surplus"
+                  className="w-full h-full object-cover opacity-90 group-hover:scale-105 transition-transform duration-700"
                 />
-                
-                {/* Floating Two-Stage Lifecycle Tags */}
-                <div className="absolute top-6 left-6 bg-white/95 backdrop-blur-md px-4 py-2.5 rounded-2xl shadow-lg border border-neutral-200">
-                  <div className="text-[10px] uppercase font-black text-amber-600 tracking-wider">Phase 1 • 48h Preventive</div>
-                  <div className="text-sm font-extrabold text-black">Flash Special • ₹90 <span className="line-through text-neutral-400 font-medium">₹220</span></div>
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent" />
+                <div className="absolute top-4 right-4 px-3 py-1.5 rounded-full bg-black/75 backdrop-blur-md border border-neutral-700 flex items-center gap-2 text-[11px] font-bold text-white">
+                  <span className="w-2 h-2 rounded-full bg-[#06C167] animate-pulse" />
+                  Live AI Triage
                 </div>
-
-                <div className="absolute bottom-6 right-6 bg-black text-white px-4 py-2.5 rounded-2xl shadow-xl flex items-center gap-2">
-                  <div className="w-2.5 h-2.5 rounded-full bg-[#06C167] animate-ping" />
-                  <span className="text-xs font-bold">Phase 2 • FSSAI-Verified NGO Rescue</span>
+                <div className="absolute bottom-5 left-5 right-5 flex items-end justify-between text-white">
+                  <div>
+                    <div className="text-[11px] font-bold uppercase tracking-wider text-[#06C167]">
+                      Two-Stage Lifecycle
+                    </div>
+                    <div className="text-base font-bold mt-0.5">
+                      Flash Specials at 48h &rarr; NGO Rescue at 12h
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
-
-          </div>
-
-        </div>
-      </section>
-
-      {/* 2. Uber Metric Ticker */}
-      <section className="py-12 bg-neutral-50 border-b border-neutral-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-            
-            <div className="bg-white p-6 rounded-2xl border border-neutral-200/80 shadow-sm">
-              <div className="text-3xl sm:text-4xl font-black text-black tracking-tight">
-                {metrics?.total_meals_rescued || 1250}+
-              </div>
-              <div className="text-xs font-bold text-neutral-500 uppercase tracking-wider mt-1">
-                Meals Rescued
-              </div>
-            </div>
-
-            <div className="bg-white p-6 rounded-2xl border border-neutral-200/80 shadow-sm">
-              <div className="text-3xl sm:text-4xl font-black text-black tracking-tight">
-                {metrics?.total_food_weight_kg || 560} kg
-              </div>
-              <div className="text-xs font-bold text-neutral-500 uppercase tracking-wider mt-1">
-                Food Diverted
-              </div>
-            </div>
-
-            <div className="bg-white p-6 rounded-2xl border border-neutral-200/80 shadow-sm">
-              <div className="text-3xl sm:text-4xl font-black text-black tracking-tight">
-                ₹{metrics?.total_money_saved_consumers || 185000}
-              </div>
-              <div className="text-xs font-bold text-neutral-500 uppercase tracking-wider mt-1">
-                Consumer Savings
-              </div>
-            </div>
-
-            <div className="bg-white p-6 rounded-2xl border border-neutral-200/80 shadow-sm">
-              <div className="text-3xl sm:text-4xl font-black text-[#06C167] tracking-tight">
-                {metrics?.pickup_completion_rate_pct || 98.5}%
-              </div>
-              <div className="text-xs font-bold text-neutral-500 uppercase tracking-wider mt-1">
-                Fulfillment Rate
-              </div>
-            </div>
-
           </div>
         </div>
       </section>
 
-      {/* 2.5 Two-Stage Food Lifecycle */}
-      <section className="py-16 bg-white border-b border-neutral-200">
+      {/* 2. Explore by Role (Uber Careers "Teams" Grid Style) */}
+      <section className="py-20 bg-white dark:bg-[#0A0A0A] border-b border-neutral-200 dark:border-neutral-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
-            <div>
-              <span className="text-xs font-black uppercase tracking-widest text-[#06C167]">
-                How It Works
-              </span>
-              <h2 className="text-3xl sm:text-4xl font-black text-black tracking-tight mt-1">
+          <ScrollReveal>
+            <div className="max-w-2xl mb-12">
+              <h2 className="text-3xl sm:text-4xl font-black tracking-tight text-black dark:text-white">
+                Built for every part of the food chain
+              </h2>
+              <p className="text-sm sm:text-base text-neutral-600 dark:text-neutral-400 mt-3 font-normal">
+                Whether you are picking up dinner, managing a commercial kitchen, or coordinating shelter meals, every workflow connects seamlessly.
+              </p>
+            </div>
+          </ScrollReveal>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {[
+              {
+                title: 'Consumers',
+                desc: 'Reserve freshly prepared Flash Specials from nearby bakeries and restaurants at up to 70% off.',
+                href: '/consumer/dashboard',
+                cta: 'Browse local surplus',
+                img: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=700',
+              },
+              {
+                title: 'Commercial Kitchens',
+                desc: 'Spot slow-moving batches 48 hours ahead with Spoilage Radar and launch dynamic specials in one click.',
+                href: '/provider/shelflife',
+                cta: 'Launch ShelfLife AI',
+                img: 'https://images.unsplash.com/photo-1556910103-1c02745aae4d?w=700',
+              },
+              {
+                title: 'Relief NGOs',
+                desc: 'Claim FSSAI-verified surplus donations automatically matched to your shelter capacity and location.',
+                href: '/ngo/dashboard',
+                cta: 'Go to Relief Portal',
+                img: 'https://images.unsplash.com/photo-1593113598332-cd288d649433?w=700',
+              },
+            ].map((card, idx) => (
+              <ScrollReveal key={card.title} delayMs={idx * 110}>
+                <Link
+                  href={card.href}
+                  className="group block"
+                >
+                  <div className="rounded-xl overflow-hidden aspect-[16/10] bg-neutral-100 dark:bg-neutral-900 mb-4 border border-transparent dark:border-neutral-800">
+                    <img
+                      src={card.img}
+                      alt={card.title}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                  </div>
+                  <h3 className="text-xl font-black text-black dark:text-white tracking-tight">{card.title}</h3>
+                  <p className="text-sm text-neutral-600 dark:text-neutral-400 mt-1.5 leading-relaxed">{card.desc}</p>
+                  <span className="inline-flex items-center gap-1.5 text-sm font-bold text-black dark:text-white mt-4 border-b border-black dark:border-[#06C167] pb-0.5 group-hover:gap-2.5 transition-all">
+                    {card.cta} <ArrowRight className="w-4 h-4 text-[#06C167]" />
+                  </span>
+                </Link>
+              </ScrollReveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 3. Two-Stage Lifecycle (Uber Editorial Split List) */}
+      <section className="py-20 bg-[#F6F6F6] dark:bg-[#111111] border-b border-neutral-200 dark:border-neutral-800">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
+            <ScrollReveal className="lg:col-span-5">
+              <p className="text-xs font-bold uppercase tracking-widest text-neutral-500 dark:text-neutral-400 mb-3">
+                Two-Stage Lifecycle
+              </p>
+              <h2 className="text-3xl sm:text-4xl font-black tracking-tight text-black dark:text-white leading-tight">
                 Prevent waste early. Rescue what remains.
               </h2>
-            </div>
-            <p className="text-sm text-neutral-500 font-medium max-w-md">
-              Every batch moves from proactive merchant discounts to community food relief without manual guesswork.
-            </p>
-          </div>
+              <p className="text-sm text-neutral-600 dark:text-neutral-400 mt-4 leading-relaxed max-w-md">
+                Instead of waiting until closing time, ShelfLife acts 48 hours ahead and seamlessly hands off remaining stock to ResQMeal.
+              </p>
+            </ScrollReveal>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="p-8 rounded-3xl bg-neutral-50 border border-neutral-200 hover:border-black transition-colors flex flex-col justify-between">
-              <div>
-                <div className="flex items-center justify-between mb-6">
-                  <div className="w-11 h-11 rounded-2xl bg-black text-white flex items-center justify-center">
-                    <Sparkles className="w-5 h-5 text-[#06C167]" />
-                  </div>
-                  <span className="text-xs font-bold text-neutral-500 uppercase tracking-wider">
-                    48h Before Expiry
+            <div className="lg:col-span-7 divide-y divide-neutral-300 dark:divide-neutral-800 border-t border-b border-neutral-300 dark:border-neutral-800">
+              <ScrollReveal delayMs={100}>
+                <div className="py-7 flex flex-col sm:flex-row sm:items-start gap-4 sm:gap-8">
+                  <span className="text-xs font-black tracking-widest text-neutral-400 uppercase pt-1 shrink-0">
+                    Stage 01 &bull; 48h Out
                   </span>
+                  <div>
+                    <h3 className="text-xl font-black text-black dark:text-white">Preventive Flash Specials</h3>
+                    <p className="text-sm text-neutral-600 dark:text-neutral-400 mt-1.5 leading-relaxed">
+                      Spoilage forecasting flags at-risk batches early and pairs them with recipe ideas, allergen tags, and margin-safe dynamic pricing.
+                    </p>
+                  </div>
                 </div>
-                <h3 className="text-2xl font-black text-black mb-2">
-                  Sell Surplus Early
-                </h3>
-                <p className="text-sm text-neutral-600 font-medium leading-relaxed">
-                  Spot slow-moving inventory days ahead and launch dynamic Flash Specials with recipe ideas and allergen tags—recovering revenue before food ever nears spoilage.
-                </p>
-              </div>
-              <div className="mt-6 pt-4 border-t border-neutral-200/80 flex items-center justify-between text-xs font-bold">
-                <span className="text-neutral-500">ShelfLife Preventive Engine</span>
-                <Link href="/provider/shelflife" className="inline-flex items-center gap-1 text-black hover:underline">
-                  Open Spoilage Radar <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
-              </div>
-            </div>
+              </ScrollReveal>
 
-            <div className="p-8 rounded-3xl bg-neutral-50 border border-neutral-200 hover:border-black transition-colors flex flex-col justify-between">
-              <div>
-                <div className="flex items-center justify-between mb-6">
-                  <div className="w-11 h-11 rounded-2xl bg-black text-white flex items-center justify-center">
-                    <HeartHandshake className="w-5 h-5 text-[#06C167]" />
-                  </div>
-                  <span className="text-xs font-bold text-neutral-500 uppercase tracking-wider">
-                    6–12h Before Expiry
+              <ScrollReveal delayMs={200}>
+                <div className="py-7 flex flex-col sm:flex-row sm:items-start gap-4 sm:gap-8">
+                  <span className="text-xs font-black tracking-widest text-[#06C167] uppercase pt-1 shrink-0">
+                    Stage 02 &bull; 6–12h Out
                   </span>
+                  <div>
+                    <h3 className="text-xl font-black text-black dark:text-white">Automated Shelter Rescue</h3>
+                    <p className="text-sm text-neutral-600 dark:text-neutral-400 mt-1.5 leading-relaxed">
+                      Unsold specials or critically expiring batches are verified against FSSAI cold-chain rules and auto-listed for nearby NGOs.
+                    </p>
+                  </div>
                 </div>
-                <h3 className="text-2xl font-black text-black mb-2">
-                  Auto-Rescue to Shelters
-                </h3>
-                <p className="text-sm text-neutral-600 font-medium leading-relaxed">
-                  Anything left unsold is checked against FSSAI cold-chain &amp; safety rules and matched automatically to nearby NGOs based on capacity and dietary needs.
-                </p>
-              </div>
-              <div className="mt-6 pt-4 border-t border-neutral-200/80 flex items-center justify-between text-xs font-bold">
-                <span className="text-neutral-500">ResQMeal Relief Network</span>
-                <Link href="/ngo/dashboard" className="inline-flex items-center gap-1 text-black hover:underline">
-                  NGO Relief Portal <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
-              </div>
+              </ScrollReveal>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 3. Featured Surplus Listings (Uber Eats Grid) */}
-      <section className="py-20 bg-white">
+      {/* 4. Platform Impact Numbers */}
+      <section className="py-16 bg-white dark:bg-[#0A0A0A] border-b border-neutral-200 dark:border-neutral-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          
-          <div className="flex justify-between items-end mb-10">
-            <div>
-              <span className="text-xs font-black uppercase tracking-widest text-[#06C167]">
-                Available Right Now
-              </span>
-              <h2 className="text-3xl sm:text-4xl font-black text-black tracking-tight mt-1">
-                Surplus Near {selectedLocation}
-              </h2>
+          <ScrollReveal>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+              <div className="border-t-2 border-black dark:border-neutral-700 pt-4">
+                <div className="text-3xl sm:text-4xl font-black text-black dark:text-white tracking-tight">
+                  {metrics?.total_meals_rescued || 1250}+
+                </div>
+                <div className="text-xs font-bold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider mt-1">
+                  Meals Rescued
+                </div>
+              </div>
+              <div className="border-t-2 border-black dark:border-neutral-700 pt-4">
+                <div className="text-3xl sm:text-4xl font-black text-black dark:text-white tracking-tight">
+                  {metrics?.total_food_weight_kg || 560} kg
+                </div>
+                <div className="text-xs font-bold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider mt-1">
+                  Food Diverted
+                </div>
+              </div>
+              <div className="border-t-2 border-black dark:border-neutral-700 pt-4">
+                <div className="text-3xl sm:text-4xl font-black text-black dark:text-white tracking-tight">
+                  ₹{metrics?.total_money_saved_consumers || 185000}
+                </div>
+                <div className="text-xs font-bold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider mt-1">
+                  Consumer Savings
+                </div>
+              </div>
+              <div className="border-t-2 border-[#06C167] pt-4">
+                <div className="text-3xl sm:text-4xl font-black text-[#06C167] tracking-tight">
+                  {metrics?.pickup_completion_rate_pct || 98.5}%
+                </div>
+                <div className="text-xs font-bold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider mt-1">
+                  Fulfillment Rate
+                </div>
+              </div>
             </div>
+          </ScrollReveal>
+        </div>
+      </section>
 
-            <Link
-              href={`/consumer/dashboard?location=${encodeURIComponent(selectedLocation)}&lat=${selectedCoords.lat}&lng=${selectedCoords.lng}`}
-              className="hidden sm:inline-flex items-center gap-1 text-sm font-bold text-black hover:underline"
-            >
-              See all {selectedLocation} listings <ArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
+      {/* 5. Featured Surplus Listings */}
+      <section className="py-20 bg-white dark:bg-[#0A0A0A]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <ScrollReveal>
+            <div className="flex justify-between items-end mb-10">
+              <div>
+                <span className="text-xs font-bold uppercase tracking-widest text-[#06C167]">
+                  Live Marketplace
+                </span>
+                <h2 className="text-3xl sm:text-4xl font-black text-black dark:text-white tracking-tight mt-1">
+                  Surplus near {selectedLocation}
+                </h2>
+              </div>
+
+              <Link
+                href={`/consumer/dashboard?location=${encodeURIComponent(selectedLocation)}&lat=${selectedCoords.lat}&lng=${selectedCoords.lng}`}
+                className="hidden sm:inline-flex items-center gap-1.5 text-sm font-bold text-black dark:text-white border-b border-black dark:border-[#06C167] pb-0.5"
+              >
+                See all listings <ArrowRight className="w-4 h-4 text-[#06C167]" />
+              </Link>
+            </div>
+          </ScrollReveal>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {featuredListings.map((listing) => (
-              <FoodCard
-                key={listing.id}
-                listing={listing}
-                onReserve={(l) => setSelectedListing(l)}
-              />
+            {featuredListings.map((listing, idx) => (
+              <ScrollReveal key={listing.id} delayMs={idx * 100}>
+                <FoodCard
+                  listing={listing}
+                  onReserve={(l) => setSelectedListing(l)}
+                />
+              </ScrollReveal>
             ))}
           </div>
 
           <div className="mt-8 text-center sm:hidden">
             <Link
               href="/consumer/dashboard"
-              className="inline-flex px-6 py-3 bg-neutral-100 rounded-full text-xs font-bold text-black"
+              className="inline-flex px-6 py-3 bg-neutral-100 rounded-lg text-xs font-bold text-black"
             >
               View All Listings
             </Link>
           </div>
-
         </div>
       </section>
 
-      {/* Reservation Modal */}
       <ReservationModal
         listing={selectedListing}
         onClose={() => setSelectedListing(null)}
         onSuccess={() => {
-          api.getListings({ size: 3 }).then((d) => setFeaturedListings(d.items || []));
+          api.getListings({ size: 3 })
+            .then((d) => setFeaturedListings(d.items?.length ? d.items : DEMO_FALLBACK_LISTINGS))
+            .catch(() => setFeaturedListings(DEMO_FALLBACK_LISTINGS));
         }}
       />
-
     </div>
   );
 }

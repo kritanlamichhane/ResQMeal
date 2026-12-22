@@ -19,20 +19,20 @@ function getHoursRemaining(expiresAt: string): number {
 function getHeatmapStyle(riskScore: number, hoursLeft: number) {
   if (hoursLeft <= 12 || riskScore >= 0.75) {
     return {
-      card: 'border-rose-300 bg-rose-50/70',
+      card: 'border-rose-300 dark:border-rose-900/70 bg-rose-50/70 dark:bg-rose-950/30',
       pill: 'bg-rose-600 text-white',
       label: 'CRITICAL',
     };
   }
   if (hoursLeft <= 48 && riskScore >= 0.45) {
     return {
-      card: 'border-amber-300 bg-amber-50/70',
+      card: 'border-amber-300 dark:border-amber-900/70 bg-amber-50/70 dark:bg-amber-950/30',
       pill: 'bg-amber-500 text-black',
       label: '48H AT-RISK',
     };
   }
   return {
-    card: 'border-neutral-200 bg-white',
+    card: 'border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#191919]',
     pill: 'bg-[#E8F8EE] text-[#05944F]',
     label: 'HEALTHY',
   };
@@ -61,13 +61,13 @@ export function SpoilageRadar({
   });
 
   return (
-    <section className="bg-white rounded-3xl p-6 sm:p-8 border border-neutral-200 shadow-sm mb-8">
+    <section className="bg-white dark:bg-[#141414] rounded-3xl p-6 sm:p-8 border border-neutral-200 dark:border-neutral-800 shadow-sm mb-8">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
         <div>
           <span className="text-xs font-bold text-neutral-400 uppercase tracking-widest">
             Phase 1 Preventive • 48h Risk Heatmap
           </span>
-          <h2 className="text-2xl font-black text-black tracking-tight flex items-center gap-2 mt-0.5">
+          <h2 className="text-2xl font-black text-black dark:text-white tracking-tight flex items-center gap-2 mt-0.5">
             <Flame className="w-5 h-5 text-amber-500" />
             Spoilage Radar
           </h2>
@@ -80,8 +80,8 @@ export function SpoilageRadar({
               onClick={() => setRiskFilter(tier)}
               className={`px-3 py-1.5 rounded-full transition-colors ${
                 riskFilter === tier
-                  ? 'bg-black text-white'
-                  : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200'
+                  ? 'bg-black dark:bg-white text-white dark:text-black'
+                  : 'bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300 hover:bg-neutral-200 dark:hover:bg-neutral-700'
               }`}
             >
               {tier === 'ALL' ? 'All Batches' : tier === 'CRITICAL' ? 'Critical (≤12h)' : tier === '48H AT-RISK' ? 'At-Risk (≤48h)' : 'Healthy'}
@@ -90,7 +90,7 @@ export function SpoilageRadar({
           <select
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
-            className="px-3 py-1.5 rounded-full bg-neutral-100 text-neutral-700 border border-neutral-200 text-xs font-bold"
+            className="px-3 py-1.5 rounded-full bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-200 border border-neutral-200 dark:border-neutral-700 text-xs font-bold"
             aria-label="Filter by category"
           >
             {categories.map((cat) => (

@@ -161,10 +161,10 @@ function ShelfLifeContent() {
           <span className="text-xs font-bold text-neutral-400 uppercase tracking-widest">
             ShelfLife AI Engine • XGBoost + RAG + LangGraph
           </span>
-          <h1 className="text-3xl sm:text-4xl font-black text-black tracking-tight mt-0.5">
+          <h1 className="text-3xl sm:text-4xl font-black text-black dark:text-white tracking-tight mt-0.5">
             Predictive Waste Prevention &amp; Rescue
           </h1>
-          <p className="text-xs text-neutral-500 font-medium mt-1">
+          <p className="text-xs text-neutral-500 dark:text-neutral-400 font-medium mt-1">
             Catch at-risk batches 48h before expiry with dynamic Flash Specials, and auto-escalate unsold stock to NGOs.
           </p>
         </div>

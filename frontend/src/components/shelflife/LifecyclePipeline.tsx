@@ -12,6 +12,14 @@ interface LifecyclePipelineProps {
   onEscalateSpecial: (batchId: number, specialId: number) => void;
 }
 
+const RAG_RULE_DESCRIPTIONS: Record<string, string> = {
+  'FSSAI-BAK-01': 'Ambient baked goods safe for NGO donation below 25°C with >= 2h before best-before.',
+  'FSSAI-MEA-01': 'Cooked meals must be held chilled <= 5°C with >= 3h remaining before expiry.',
+  'FSSAI-DAI-01': 'Dairy requires strict cold-chain <= 5°C and >= 4h shelf life remaining.',
+  'FSSAI-PRO-01': 'Fresh produce must be stored <= 8°C with >= 4h safe shelf life.',
+  'FSSAI-GEN-01': 'All donations must carry prep timestamp, expiry timestamp, and allergen declarations.',
+};
+
 /**
  * Three-stage Lifecycle Pipeline tracker:
  * At-Risk Inventory (Draft Specials) -> Active Flash Special -> Auto-Listed on ResQMeal
@@ -24,6 +32,7 @@ export function LifecyclePipeline({
   onEscalateSpecial,
 }: LifecyclePipelineProps) {
   const [priceEdits, setPriceEdits] = useState<Record<number, string>>({});
+  const [selectedCitation, setSelectedCitation] = useState<string | null>(null);
   const batchById = new Map(batches.map((b) => [b.id, b]));
 
   const draftSpecials = flashSpecials.filter((s) => s.status === 'DRAFT');
@@ -32,22 +41,22 @@ export function LifecyclePipeline({
   );
 
   return (
-    <section className="bg-white rounded-3xl p-6 sm:p-8 border border-neutral-200 shadow-sm">
+    <section className="bg-white dark:bg-[#141414] rounded-3xl p-6 sm:p-8 border border-neutral-200 dark:border-neutral-800 shadow-sm">
       <div className="mb-6">
         <span className="text-xs font-bold text-neutral-400 uppercase tracking-widest">
           Two-Stage Food Lifecycle
         </span>
-        <h2 className="text-2xl font-black text-black tracking-tight mt-0.5">
+        <h2 className="text-2xl font-black text-black dark:text-white tracking-tight mt-0.5">
           Lifecycle Pipeline Tracker
         </h2>
-        <p className="text-xs text-neutral-500 font-medium mt-1">
+        <p className="text-xs text-neutral-500 dark:text-neutral-400 font-medium mt-1">
           Track batches from AI-flagged preventive specials to FSSAI-verified ResQMeal NGO donations.
         </p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Column 1: At-Risk Inventory / Draft Specials */}
-        <div className="rounded-2xl bg-neutral-50 border border-neutral-200 p-4">
+        <div className="rounded-2xl bg-neutral-50 dark:bg-[#191919] border border-neutral-200 dark:border-neutral-800 p-4">
           <div className="flex items-center justify-between mb-3">
             <h3 className="text-xs font-black uppercase tracking-wider text-amber-900">
               1. At-Risk &amp; Draft Specials
@@ -205,14 +214,23 @@ export function LifecyclePipeline({
                     <p className="text-xs text-neutral-600 mt-1.5">{esc.safety_notes}</p>
                     <div className="flex flex-wrap gap-1.5 mt-2">
                       {esc.safety_rag_citations.map((cite) => (
-                        <span
+                        <button
                           key={cite}
-                          className="px-2 py-0.5 rounded-md bg-neutral-100 text-neutral-700 text-[10px] font-bold"
+                          type="button"
+                          onClick={() => setSelectedCitation((prev) => (prev === cite ? null : cite))}
+                          className="px-2 py-0.5 rounded-md bg-neutral-100 dark:bg-neutral-800 hover:bg-black hover:text-white dark:hover:bg-[#06C167] dark:hover:text-black text-neutral-700 dark:text-neutral-300 text-[10px] font-bold transition-colors"
+                          title="Inspect FSSAI RAG rule"
                         >
                           {cite}
-                        </span>
+                        </button>
                       ))}
                     </div>
+                    {selectedCitation && esc.safety_rag_citations.includes(selectedCitation) && (
+                      <div className="mt-2 p-2.5 rounded-lg bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 text-[11px] text-neutral-700 dark:text-neutral-300">
+                        <strong className="text-black dark:text-white">{selectedCitation}:</strong>{' '}
+                        {RAG_RULE_DESCRIPTIONS[selectedCitation] || 'Verified via ShelfLife Food-Safety RAG knowledge base.'}
+                      </div>
+                    )}
                     {esc.food_listing_id && (
                       <div className="mt-2 pt-2 border-t border-neutral-100 text-[11px] font-bold text-[#05944F]">
                         Donation Listing #{esc.food_listing_id} • {esc.escalated_quantity} units available for NGOs

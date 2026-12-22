@@ -110,13 +110,13 @@ function ConsumerDashboardContent() {
           
           {/* Main Search Input */}
           <form onSubmit={handleSearchSubmit} className="relative flex-1">
-            <Search className="w-5 h-5 text-black absolute left-4 top-3.5" />
+            <Search className="w-5 h-5 text-black dark:text-neutral-300 absolute left-4 top-3.5" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search surplus meals, bakery, or restaurants..."
-              className="w-full pl-12 pr-4 py-3 rounded-full bg-neutral-100 hover:bg-neutral-200/80 focus:bg-white text-sm font-semibold text-black placeholder-neutral-500 border border-transparent focus:border-black focus:outline-none transition-all"
+              className="w-full pl-12 pr-4 py-3 rounded-full bg-neutral-100 dark:bg-[#141414] hover:bg-neutral-200/80 dark:hover:bg-neutral-800 focus:bg-white dark:focus:bg-[#191919] text-sm font-semibold text-black dark:text-white placeholder-neutral-500 border border-transparent dark:border-neutral-800 focus:border-black dark:focus:border-[#06C167] focus:outline-none transition-all"
             />
           </form>
 

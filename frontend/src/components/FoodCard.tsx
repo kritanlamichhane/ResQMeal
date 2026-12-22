@@ -30,10 +30,10 @@ export function FoodCard({ listing, onReserve }: FoodCardProps) {
   };
 
   return (
-    <div className="group bg-white rounded-2xl border border-neutral-200/80 hover:border-black transition-all duration-200 flex flex-col overflow-hidden hover:shadow-xl cursor-pointer">
+    <div className="group bg-white dark:bg-[#141414] rounded-2xl border border-neutral-200/80 dark:border-neutral-800 hover:border-black dark:hover:border-neutral-600 transition-all duration-200 flex flex-col overflow-hidden hover:shadow-xl cursor-pointer">
       
       {/* Uber Eats Style Image with Overlays */}
-      <div className="relative h-48 sm:h-52 w-full overflow-hidden bg-neutral-100">
+      <div className="relative h-48 sm:h-52 w-full overflow-hidden bg-neutral-100 dark:bg-neutral-900">
         <img
           src={listing.image_url || 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=600'}
           alt={listing.title}
@@ -98,26 +98,26 @@ export function FoodCard({ listing, onReserve }: FoodCardProps) {
             </div>
           </div>
 
-          <h3 className="font-extrabold text-neutral-900 text-lg tracking-tight group-hover:text-black line-clamp-1">
+          <h3 className="font-extrabold text-neutral-900 dark:text-white text-lg tracking-tight group-hover:text-black dark:group-hover:text-white line-clamp-1">
             {listing.title}
           </h3>
 
-          <p className="text-xs text-neutral-500 font-medium mt-0.5 line-clamp-1">
+          <p className="text-xs text-neutral-500 dark:text-neutral-400 font-medium mt-0.5 line-clamp-1">
             {listing.provider?.business_name || 'Verified Kitchen'} • {listing.provider?.address || 'Bangalore'}
           </p>
 
           {listing.description && (
-            <p className="text-xs text-neutral-600 mt-2 line-clamp-2 leading-relaxed font-normal">
+            <p className="text-xs text-neutral-600 dark:text-neutral-400 mt-2 line-clamp-2 leading-relaxed font-normal">
               {listing.description}
             </p>
           )}
         </div>
 
         {/* Footer Row: Pickup time & Price/Action */}
-        <div className="mt-4 pt-3 border-t border-neutral-100">
+        <div className="mt-4 pt-3 border-t border-neutral-100 dark:border-neutral-800">
           
-          <div className="flex items-center justify-between text-xs text-neutral-600 mb-3">
-            <div className="flex items-center gap-1 text-neutral-700 font-medium bg-neutral-50 px-2 py-1 rounded-md">
+          <div className="flex items-center justify-between text-xs text-neutral-600 dark:text-neutral-400 mb-3">
+            <div className="flex items-center gap-1 text-neutral-700 dark:text-neutral-300 font-medium bg-neutral-50 dark:bg-neutral-900 px-2 py-1 rounded-md">
               <Clock className="w-3.5 h-3.5 text-neutral-500" />
               <span>{formatPickupTime(listing.pickup_start_time)} – {formatPickupTime(listing.pickup_end_time)}</span>
             </div>

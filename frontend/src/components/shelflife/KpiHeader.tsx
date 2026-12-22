@@ -51,10 +51,10 @@ export function KpiHeader({ kpis }: KpiHeaderProps) {
         return (
           <div
             key={c.label}
-            className="bg-white rounded-3xl p-5 border border-neutral-200 shadow-sm flex flex-col justify-between"
+            className="bg-white dark:bg-[#141414] rounded-3xl p-5 border border-neutral-200 dark:border-neutral-800 shadow-sm flex flex-col justify-between"
           >
             <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-bold uppercase tracking-wider text-neutral-500">
+              <span className="text-xs font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
                 {c.label}
               </span>
               <div className={`w-9 h-9 rounded-2xl flex items-center justify-center ${c.badgeClass}`}>
@@ -62,8 +62,8 @@ export function KpiHeader({ kpis }: KpiHeaderProps) {
               </div>
             </div>
             <div>
-              <div className="text-3xl font-black text-black tracking-tight">{c.value}</div>
-              <p className="text-xs text-neutral-500 font-medium mt-1">{c.sub}</p>
+              <div className="text-3xl font-black text-black dark:text-white tracking-tight">{c.value}</div>
+              <p className="text-xs text-neutral-500 dark:text-neutral-400 font-medium mt-1">{c.sub}</p>
             </div>
           </div>
         );

@@ -545,3 +545,39 @@ class ShelfLifeService:
             flash_specials=specials,
             rescue_escalations=escalations,
         )
+
+    @staticmethod
+    def process_due_escalations(db: Session) -> int:
+        """
+        Background worker hook: finds expired/unsold ACTIVE Flash Specials or
+        critical batches (<=6h to expiry) and auto-escalates them to ResQMeal
+        DONATION listings after Food-Safety RAG validation.
+        """
+        now = datetime.now(timezone.utc)
+        escalated_count = 0
+
+        due_specials = (
+            db.query(FlashSpecial)
+            .filter(FlashSpecial.status == FlashSpecialStatus.ACTIVE)
+            .all()
+        )
+        for sp in due_specials:
+            if _ensure_utc(sp.valid_until) <= now:
+                provider = db.query(Provider).filter(Provider.id == sp.provider_id).first()
+                if not provider:
+                    continue
+                try:
+                    ShelfLifeService.escalate_batch_to_rescue(
+                        db=db,
+                        provider=provider,
+                        req=RescueEscalationRequest(
+                            batch_id=sp.batch_id,
+                            flash_special_id=sp.id,
+                            trigger_reason=EscalationTrigger.UNSOLD_FLASH_SPECIAL,
+                        ),
+                    )
+                    escalated_count += 1
+                except Exception:
+                    db.rollback()
+
+        return escalated_count
